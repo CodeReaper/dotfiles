@@ -8,6 +8,7 @@
   "overrides": [
     {
       "filter": [
+        ".config/agents/**/*.md",
         ".config/opencode/**/*.md",
         ".agents/**/*.md",
         "AGENTS.local.md",

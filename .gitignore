@@ -8,6 +8,8 @@
 !.config/nvim/
 !.config/nvim/**
 
+!.config/agents/
+!.config/agents/**
 !.config/opencode/
 !.config/opencode/AGENTS.md
 !.config/opencode/agents/
