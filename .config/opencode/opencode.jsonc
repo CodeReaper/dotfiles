@@ -22,6 +22,7 @@
     { "action": "shell", "resource": "awk *", "effect": "allow" },
     { "action": "shell", "resource": "base64 *", "effect": "allow" },
     { "action": "shell", "resource": "basename *", "effect": "allow" },
+    { "action": "shell", "resource": "bash -n", "effect": "allow" },
     { "action": "shell", "resource": "break *", "effect": "allow" },
     { "action": "shell", "resource": "brew info *", "effect": "allow" },
     { "action": "shell", "resource": "brew list *", "effect": "allow" },
