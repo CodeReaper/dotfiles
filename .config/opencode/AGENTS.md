@@ -20,6 +20,7 @@ For conditional, always use `test` instead of `[`.
 - Keep the call narrowly scoped, since exports affect subsequent commands.
 - This includes assignments before builtins, such as `IFS= read`; export, use and restore such variables.
 - Do not use `--no-pager` for git, set an empty GIT_PAGER env instead.
+- Attempt to construct all commands using git so they can be matched with `^git <command> .*`.
 
 
 ## Bulk file operations
