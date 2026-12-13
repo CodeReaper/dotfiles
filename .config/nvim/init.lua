@@ -20,6 +20,7 @@
 -- TODO: configure
 -- https://github.com/stevearc/conform.nvim?tab=readme-ov-file#formatters -- https://github.com/CodeReaper/dotfiles/blob/e52ee276c917b88151bbcf96f07fcb3417c3b5c6/.config/nvim/lua/plugin/conform.lua#L5
 -- https://github.com/neovim/nvim-lspconfig/tree/master/lsp -- https://github.com/CodeReaper/dotfiles/blob/e52ee276c917b88151bbcf96f07fcb3417c3b5c6/.config/nvim/lua/lsp.lua#L1
+-- https://github.com/CodeReaper/dotfiles/blob/main/.config/nvim/lua/diagnostic.lua
 
 -- -- global settings -- --
 
