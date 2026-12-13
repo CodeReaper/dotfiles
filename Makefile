@@ -136,6 +136,7 @@ install-neovim: install-alacritty
 	brew install fd
 	brew install fzf
 	brew install bat
+	brew install efm-langserver
 	brew install gopls
 	brew install lua-language-server
 	brew install codebook-lsp

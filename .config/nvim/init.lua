@@ -12,8 +12,6 @@
 -- TODO: investigate a session manager?
 
 -- TODO: solve
--- deleting/renaming files and directories
--- creating files and directories
 -- finalize cspell vs spell vs codebook-lsp adventure
 -- evaulate builtin window management vs overlays
 -- code actions
@@ -119,7 +117,36 @@ vim.opt.swapfile = false                      -- disable swap files
 vim.opt.undofile = true                       -- save undo history across sessions
 
 -- lsp
-vim.lsp.enable({ "lua_ls", "gopls" })
+vim.lsp.config("efm", {
+    filetypes = { "sh" },
+    settings = {
+        languages = {
+            sh = {
+                {
+                    lintCommand = "shellcheck --color=never --format=gcc -",
+                    lintStdin = true,
+                    lintIgnoreExitCode = true,
+                    lintSource = "shellcheck",
+                    lintFormats = {
+                        "-:%l:%c: %trror: %m",
+                        "-:%l:%c: %tarning: %m",
+                        "-:%l:%c: %tote: %m",
+                    },
+                },
+            },
+        },
+    },
+})
+local servers = {
+    lua_ls = "lua-language-server",
+    gopls = "gopls",
+    efm = "efm-langserver",
+}
+for server, executable in pairs(servers) do
+    if vim.fn.executable(executable) == 1 then
+        vim.lsp.enable(server)
+    end
+end
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(ev)
         local client = vim.lsp.get_client_by_id(ev.data.client_id)

@@ -6,6 +6,17 @@
 - `,,n` — Focus the editor without closing the panel.
 - `,,h` — Hide all panels.
 
+## Navigation
+
+Use `<leader>f{char}`:
+
+- `n` for `:netrw` the builtin file explorer for creating, renaming and deleting files.
+- `b` for open buffers.
+- `f` for finding a file by name.
+- `g` for finding a file by grepping.
+- `s` for finding a file by grepping word under cursor.
+- `t` for todo markers across files.
+
 ## Cursor movement
 
 - `w` | `W` - Go the start of next word or next word including punctuation.
@@ -21,7 +32,7 @@
 - `V` - for line selection.
 - `gv` - re-select previous selection.
 
-## Navigation
+## Navigation in files
 
 - `gx` - Go to the url under the cursor.
 - `{` - Go to next paragraph or code block.
