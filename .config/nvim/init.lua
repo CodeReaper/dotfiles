@@ -64,7 +64,6 @@ require('lualine').setup {
 -- gutter decor - gitsigns.nvim/mini.diff
 -- FIXME: i want cspell support instead of the terminal highlight fix and using spell
 -- FIXME: cheat sheat panel
--- FIXME: can the panels be sidepanels?
 -- FIXME: handle deletes overwriting clipboard!
 
 -- TODO: review all vscode plugins for setup
@@ -128,6 +127,7 @@ require "fzf-lua".setup({ "telescope", winopts = { preview = { default = "bat" }
 local map = vim.keymap.set
 
 map("n", "<leader>ff", "<cmd>FzfLua files<cr>")
+map("n", "<leader>fb", "<cmd>FzfLua buffers<cr>")
 map("n", "<leader>fg", "<cmd>FzfLua live_grep<cr>")
 map("n", "<leader>fs", "<cmd>FzfLua grep_cword<cr>")
 map("n", "<leader>fh", "<cmd>FzfLua history cwd_only=true<cr>")

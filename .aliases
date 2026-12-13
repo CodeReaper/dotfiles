@@ -48,8 +48,9 @@ function logcat() {
 # network
 alias netstat='netstat -anptcp'
 
-# code
+# editors
 alias code='/Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin/code'
+alias n=nvim
 
 # generators
 alias uuid="uuidgen | tr '[:upper:]' '[:lower:]'"
