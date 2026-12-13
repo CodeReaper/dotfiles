@@ -7,8 +7,9 @@ local custom_leader = ",,"
 local keys = {
     o = "OpenCode panel",
     t = "Shell panel",
+    c = "Cheat sheet",
     n = "Return to editor",
-    h = "Hide terminal panel",
+    h = "Hide panel",
 }
 local panel, editor
 
@@ -52,29 +53,11 @@ local function hide()
     panel, editor = nil, nil
 end
 
-local function switch(key)
-    if key == "n" then
-        local win = return_target()
-        if win and win ~= api.nvim_get_current_win() then
-            api.nvim_set_current_win(win)
-        end
-        return
-    elseif key == "h" then
-        hide()
-        return
-    end
+api.nvim_create_autocmd("SessionWritePre", {
+    callback = hide,
+})
 
-    local app = apps[key]
-    local cwd = vim.fn.getcwd()
-    local previous = app.buf and api.nvim_buf_is_valid(app.buf) and app.buf
-    local running = previous and vim.fn.jobwait({ app.job }, 0)[1] == -1
-    local buf = previous
-
-    if not running then
-        buf = api.nvim_create_buf(false, true)
-        vim.bo[buf].bufhidden = "hide"
-    end
-
+local function show_panel(buf)
     local current = api.nvim_get_current_win()
     if panel and api.nvim_win_is_valid(panel) then
         if is_editor(current, api.nvim_win_get_tabpage(panel)) then
@@ -93,6 +76,44 @@ local function switch(key)
             style = "minimal",
         })
     end
+end
+
+local function switch(key)
+    if key == "n" then
+        local win = return_target()
+        if win and win ~= api.nvim_get_current_win() then
+            api.nvim_set_current_win(win)
+        end
+        return
+    elseif key == "h" then
+        hide()
+        return
+    elseif key == "c" then
+        local path = vim.fs.joinpath(vim.fn.stdpath("config"), "cheatsheet.md")
+        local buf = vim.fn.filereadable(path) == 1 and vim.fn.bufadd(path) or 0
+        if buf == 0 or not pcall(vim.fn.bufload, buf) or not api.nvim_buf_is_loaded(buf) then
+            vim.notify("Couldn't load cheat sheet: " .. path, vim.log.levels.WARN)
+            return
+        end
+
+        vim.bo[buf].buflisted = true
+        vim.bo[buf].bufhidden = "hide"
+        show_panel(buf)
+        return
+    end
+
+    local app = apps[key]
+    local cwd = vim.fn.getcwd()
+    local previous = app.buf and api.nvim_buf_is_valid(app.buf) and app.buf
+    local running = previous and vim.fn.jobwait({ app.job }, 0)[1] == -1
+    local buf = previous
+
+    if not running then
+        buf = api.nvim_create_buf(false, true)
+        vim.bo[buf].bufhidden = "hide"
+    end
+
+    show_panel(buf)
 
     if not running then
         if previous then
@@ -112,7 +133,7 @@ local function switch(key)
         app.buf, app.job = buf, job
 
         for target, desc in pairs(keys) do
-            vim.keymap.set("t", ",," .. target, function()
+            vim.keymap.set("t", custom_leader .. target, function()
                 if target == "n" and not return_target() then
                     return
                 end

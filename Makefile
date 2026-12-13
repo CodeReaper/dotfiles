@@ -130,7 +130,7 @@ ifeq ($(ZONE),WORK)
 	brew install wget
 endif
 
-install-neovim:
+install-neovim: install-alacritty
 	brew install neovim
 	brew install ripgrep
 	brew install fd
@@ -214,6 +214,9 @@ endif
 
 install-dotnet:
 	make -f .config/setup/install-dotnet.mk
+
+install-alacritty:
+	make -f .config/setup/install-alacritty.mk
 
 install-skills:
 	@mkdir -p .agents/vendor/skills/

@@ -7,7 +7,7 @@ vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_node_provider = 0
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 -- additional file types
 vim.filetype.add({
@@ -22,6 +22,7 @@ vim.pack.add({
     { src = "https://github.com/ibhagwan/fzf-lua",          version = "ab9617d6f61075aec53d648416d61aa9c0b1f8cf" },
     { src = "https://github.com/nvim-lualine/lualine.nvim", version = "221ce6b2d999187044529f49da6554a92f740a96" },
     { src = "https://github.com/jiangmiao/auto-pairs",      version = "39f06b873a8449af8ff6a3eee716d3da14d63a76" },
+    { src = "https://github.com/lewis6991/gitsigns.nvim",   version = "5be654f2232c10ddcad19c1607a67b6b4b78fc29", },
 })
 
 -- -- visual settings -- --
@@ -33,6 +34,8 @@ vim.opt.number = true         -- show line numbers
 vim.opt.relativenumber = true -- show other line numbers relative to the cursor
 vim.opt.signcolumn = "yes"    -- always show the sign column
 vim.opt.winborder = 'single'  -- use a single-line border on floating windows
+vim.opt.cmdheight = 0         -- set the command line height to 0 to hide it when not in use
+vim.opt.showmode = false      -- let lualine show the mode
 
 -- theme
 vim.cmd.colorscheme("tokyonight-night")
@@ -55,22 +58,26 @@ require('lualine').setup {
     }
 }
 
-
+-- setup git gutters indifferent to git stage and untracked aware
+require("gitsigns").setup({
+    base = "HEAD",
+    attach_to_untracked = true,
+    current_line_blame = true,
+    current_line_blame_opts = {
+        delay = 150,
+    },
+})
 
 -- TODO: consider packages
--- comment.nvim
 -- nvim-dap
 -- nvim-lint
--- gutter decor - gitsigns.nvim/mini.diff
 -- FIXME: i want cspell support instead of the terminal highlight fix and using spell
--- FIXME: cheat sheat panel
--- FIXME: handle deletes overwriting clipboard!
 
 -- TODO: review all vscode plugins for setup
+-- TODO: investigate a session manager?
 
 -- -- behavior settings -- --
 
-vim.opt.clipboard = 'unnamedplus'             -- use the system clipboard by default
 vim.opt.completeopt = "menu,menuone,noselect" -- show even one completion without preselecting it
 vim.opt.confirm = true                        -- prompt before discarding unsaved changes
 
@@ -126,10 +133,26 @@ require "fzf-lua".setup({ "telescope", winopts = { preview = { default = "bat" }
 -- keybindings
 local map = vim.keymap.set
 
+-- files and buffer maps
 map("n", "<leader>ff", "<cmd>FzfLua files<cr>")
 map("n", "<leader>fb", "<cmd>FzfLua buffers<cr>")
 map("n", "<leader>fg", "<cmd>FzfLua live_grep<cr>")
+map("n", "<leader>ft", "<cmd>FzfLua live_grep regex=TODO|FIXME<cr>")
 map("n", "<leader>fs", "<cmd>FzfLua grep_cword<cr>")
 map("n", "<leader>fh", "<cmd>FzfLua history cwd_only=true<cr>")
 
 map("n", "<leader>w", "<cmd>wall<cr>")
+
+-- debugging maps
+map("n", "<leader>di", "<cmd>lua vim.diagnostic.open_float()<cr>")
+
+-- git maps
+map("n", "<leader>gb", "<cmd>Gitsigns blame<cr>")
+map("n", "]g", "<cmd>Gitsigns nav_hunk next<cr>")
+map("n", "[g", "<cmd>Gitsigns nav_hunk prev<cr>")
+
+-- remaps
+-- yanks and paste always uses the system clipboard
+map({ "n", "x" }, "y", '"+y')
+map("n", "p", '"+p')
+map("x", "p", '"+P')
