@@ -1,7 +1,135 @@
-vim.g.mapleader = ' '
+-- cspell:disable
 
-require 'options'
-require 'plugins'
-require 'keymaps'
-require 'remaps'
-require 'diagnostic'
+-- -- global settings -- --
+
+vim.g.mapleader = ' '
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.have_nerd_font = false
+
+-- additional file types
+vim.filetype.add({
+    extension = { gotmpl = "gotmpl" },
+})
+
+-- setup packages
+vim.pack.add({
+    { src = "https://github.com/folke/tokyonight.nvim",     version = vim.version.range('4.x') },
+    { src = "https://github.com/neovim/nvim-lspconfig",     version = vim.version.range('2.x') },
+    { src = "https://github.com/stevearc/conform.nvim",     version = vim.version.range('9.x') },
+    { src = "https://github.com/ibhagwan/fzf-lua",          version = "ab9617d6f61075aec53d648416d61aa9c0b1f8cf" },
+    { src = "https://github.com/nvim-lualine/lualine.nvim", version = "221ce6b2d999187044529f49da6554a92f740a96" },
+    { src = "https://github.com/jiangmiao/auto-pairs",      version = "39f06b873a8449af8ff6a3eee716d3da14d63a76" },
+})
+
+-- -- visual settings -- --
+
+vim.opt.breakindent = true    -- preserve indentation on wrapped lines
+vim.opt.cursorline = true     -- highlight the current line
+vim.opt.inccommand = 'split'  -- show a live substitution preview in a split
+vim.opt.number = true         -- show line numbers
+vim.opt.relativenumber = true -- show other line numbers relative to the cursor
+vim.opt.signcolumn = "yes"    -- always show the sign column
+vim.opt.winborder = 'single'  -- use a single-line border on floating windows
+
+-- theme
+vim.cmd.colorscheme("tokyonight-night")
+
+-- highlight common markers
+vim.api.nvim_create_autocmd({ "VimEnter", "WinEnter" }, {
+    callback = function()
+        if not vim.w.todo_match then
+            vim.w.todo_match = vim.fn.matchadd("Todo", [[\C\<\%(TODO\|FIXME\)\ze:]])
+        end
+    end,
+})
+
+-- default lualine without icons
+require('lualine').setup {
+    options = {
+        component_separators = '|',
+        section_separators = '',
+        icons_enabled = false,
+    }
+}
+
+
+
+-- TODO: consider packages
+-- comment.nvim
+-- nvim-dap
+-- nvim-lint
+-- gutter decor - gitsigns.nvim/mini.diff
+-- FIXME: i want cspell support instead of the terminal highlight fix and using spell
+-- FIXME: cheat sheat panel
+-- FIXME: can the panels be sidepanels?
+-- FIXME: handle deletes overwriting clipboard!
+
+-- TODO: review all vscode plugins for setup
+
+-- -- behavior settings -- --
+
+vim.opt.clipboard = 'unnamedplus'             -- use the system clipboard by default
+vim.opt.completeopt = "menu,menuone,noselect" -- show even one completion without preselecting it
+vim.opt.confirm = true                        -- prompt before discarding unsaved changes
+
+vim.opt.expandtab = true                      -- insert spaces instead of tabs
+vim.opt.shiftwidth = 4                        -- indent by four spaces
+vim.opt.tabstop = 4                           -- set tab stops every four columns
+
+vim.opt.ignorecase = true                     -- ignore case in searches by default
+vim.opt.smartcase = true                      -- match case when the search contains uppercase
+vim.opt.spell = true                          -- enable spell checking
+vim.opt.spelllang = 'en_us,en_gb'             -- accept US and UK English spellings
+
+vim.opt.scrolloff = 8                         -- keep eight lines above and below the cursor when possible
+vim.opt.splitbelow = true                     -- open horizontal splits below the current window
+vim.opt.splitright = true                     -- open vertical splits to the right
+
+vim.opt.swapfile = false                      -- disable swap files
+vim.opt.undofile = true                       -- save undo history across sessions
+
+-- lsp
+vim.lsp.enable({ "lua_ls", "gopls" })
+vim.api.nvim_create_autocmd("LspAttach", {
+    callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+
+        if client and client:supports_method("textDocument/completion") then
+            vim.lsp.completion.enable(true, client.id, ev.buf, {
+                autotrigger = true,
+            })
+        end
+    end,
+})
+
+-- format on save
+require("conform").setup({
+    format_on_save = {
+        timeout_ms = 500,
+        lsp_format = "fallback",
+    },
+})
+vim.opt.formatexpr = "v:lua.require'conform'.formatexpr()"
+
+-- automatically read updated files
+vim.opt.autoread = true
+vim.api.nvim_create_autocmd(
+    { "FocusGained", "BufEnter", "CursorHold" },
+    { command = "checktime" }
+)
+
+-- file explorer
+require "fzf-lua".setup({ "telescope", winopts = { preview = { default = "bat" } } })
+
+-- keybindings
+local map = vim.keymap.set
+
+map("n", "<leader>ff", "<cmd>FzfLua files<cr>")
+map("n", "<leader>fg", "<cmd>FzfLua live_grep<cr>")
+map("n", "<leader>fs", "<cmd>FzfLua grep_cword<cr>")
+map("n", "<leader>fh", "<cmd>FzfLua history cwd_only=true<cr>")
+
+map("n", "<leader>w", "<cmd>wall<cr>")

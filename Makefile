@@ -86,7 +86,7 @@ setup-defaults: # see https://macos-defaults.com
 	defaults write com.apple.dock wvous-bl-corner -int 0
 	defaults write com.apple.dock wvous-br-corner -int 0
 
-install: install-rosetta install-brew install-brews install-casks install-autoupdate install-asdf install-apps install-code-extensions
+install: install-rosetta install-brew install-brews install-neovim install-casks install-autoupdate install-asdf install-apps install-code-extensions
 ifeq ($(ZONE),WORK)
 	make install-dotnet
 endif
@@ -129,6 +129,15 @@ ifeq ($(ZONE),WORK)
 	brew install azure-cli
 	brew install wget
 endif
+
+install-neovim:
+	brew install neovim
+	brew install ripgrep
+	brew install fd
+	brew install fzf
+	brew install bat
+	brew install gopls
+	brew install lua-language-server
 
 install-casks:
 	brew list --cask discord >/dev/null 2>&1 || brew install --cask discord
