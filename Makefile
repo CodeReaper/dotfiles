@@ -138,6 +138,7 @@ install-neovim: install-alacritty
 	brew install bat
 	brew install gopls
 	brew install lua-language-server
+	brew install codebook-lsp
 
 install-casks:
 	brew list --cask discord >/dev/null 2>&1 || brew install --cask discord

@@ -1,5 +1,18 @@
 -- cspell:disable
 
+-- TODO: consider packages
+-- nvim-dap
+-- nvim-lint
+
+-- TODO: review all vscode plugins for setup
+-- TODO: investigate a session manager?
+
+-- TODO: solve
+-- deleting/renaming files and directories
+-- creating files and directories
+-- finalize cspell vs spell vs codebook-lsp adventure
+-- evaulate builtin window management vs overlays
+
 -- -- global settings -- --
 
 vim.g.mapleader = ' '
@@ -40,6 +53,12 @@ vim.opt.showmode = false      -- let lualine show the mode
 -- theme
 vim.cmd.colorscheme("tokyonight-night")
 
+-- update title
+if vim.env.ALACRITTY_WINDOW_ID and not vim.env.TMUX then
+    vim.opt.title = true
+    vim.opt.titlestring = [[%{substitute(fnamemodify(getcwd(), ':~'), '^[~]/', '', '')}]]
+end
+
 -- highlight common markers
 vim.api.nvim_create_autocmd({ "VimEnter", "WinEnter" }, {
     callback = function()
@@ -68,14 +87,6 @@ require("gitsigns").setup({
     },
 })
 
--- TODO: consider packages
--- nvim-dap
--- nvim-lint
--- FIXME: i want cspell support instead of the terminal highlight fix and using spell
-
--- TODO: review all vscode plugins for setup
--- TODO: investigate a session manager?
-
 -- -- behavior settings -- --
 
 vim.opt.completeopt = "menu,menuone,noselect" -- show even one completion without preselecting it
@@ -87,7 +98,7 @@ vim.opt.tabstop = 4                           -- set tab stops every four column
 
 vim.opt.ignorecase = true                     -- ignore case in searches by default
 vim.opt.smartcase = true                      -- match case when the search contains uppercase
-vim.opt.spell = true                          -- enable spell checking
+vim.opt.spell = vim.fn.executable("codebook-lsp") == 0
 vim.opt.spelllang = 'en_us,en_gb'             -- accept US and UK English spellings
 
 vim.opt.scrolloff = 8                         -- keep eight lines above and below the cursor when possible

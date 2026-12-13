@@ -1,5 +1,11 @@
 # cspell:disable
 
+# reset alacritty
+if [[ ${ALACRITTY_START_AT_HOME:-} == 1 ]]; then
+  unset ALACRITTY_START_AT_HOME
+  builtin cd -- "$HOME"
+fi
+
 # env
 if test -f /opt/homebrew/bin/brew; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -105,3 +111,4 @@ fi
 # configure terminal
 
 unsetopt BEEP
+ulimit -Sn 8192
