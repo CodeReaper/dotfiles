@@ -1,18 +1,31 @@
-## My panel shortcuts
+## Panel shortcuts
 
-- `,,c` — Open this cheat sheet. Edit it here and save with `:w`.
+- `,,c` — Open or return to the cheat sheet panel.
 - `,,t` — Open or return to the shell panel.
 - `,,o` — Open or return to the OpenCode panel.
 - `,,n` — Focus the editor without closing the panel.
-- `,,h` — Hide the panel.
+- `,,h` — Hide all panels.
 
-## Movement
+## Cursor movement
 
+- `w` | `W` - Go the start of next word or next word including punctuation.
+- `b` | `B` - Go the start of previous word or previous word including punctuation.
 - `gg` — Go to the first line.
 - `G` — Go to the last line.
 - `%` — Jump to the matching bracket or delimiter.
-- `f{char}` — Jump to the next occurrence of a character on this line.
+- `f{char}` | `F{char}` — Jump to the next occurrence of a character on this line.
 - `;` — Repeat the last `f`, `F`, `t`, or `T` motion.
+
+## Text selection
+- `v` - for character selection.
+- `V` - for line selection.
+- `gv` - re-select previous selection.
+
+## Navigation
+
+- `gx` - Go to the url under the cursor.
+- `{` - Go to next paragraph or code block.
+- `}` - Go to previous paragraph or code block.
 
 ## Editing
 
@@ -29,13 +42,23 @@
 - `n` — Repeat the search in the same direction.
 - `N` — Repeat the search in the opposite direction.
 - `:%s/old/new/gc` — Replace every match in the file, asking before each replacement.
+- `:noh` - Turn search highlighted matches.
+
+## Indent text
+
+- `>>` - indent (move right) line one shiftwidth
+- `<<` - de-indent (move left) line one shiftwidth
+- `gg=G` - re-indent entire buffer
+- `]p` - paste and adjust indent to current line
 
 ## Spelling
 
 - `gra` — On a flagged word, choose a spelling replacement from Codebook.
-- `:CodebookRefresh` — Restart Codebook and regenerate its cached config after editing CSpell's settings or word lists.
-- Codebook prefers `codebook.toml` or `.codebook.toml`. Otherwise it imports vocabulary from `cspell.json` or `.cspell.json` and their enabled local plain-text dictionaries. Edit those source files to add words in translated mode.
+- Codebook imports vocabulary from `cspell.json` or `.cspell.json` and their enabled local plain-text dictionaries.
 - `cspell:disable` / `enable`, `disable-line`, `disable-next-line`, `ignore`, and `words` still suppress diagnostics in the buffer. Imported and inline words are accepted but aren't added to Codebook's replacement dictionary.
-- `:setlocal spell` — Turn on native spell checking in this window. It's on by default only if `codebook-lsp` was missing at startup. Neovim doesn't install it.
+
+## Exiting
+
+- `:w !sudo tee %` - write out the current file using sudo.
 
 More at https://vim.rtorr.com

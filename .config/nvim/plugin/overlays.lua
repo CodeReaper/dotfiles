@@ -90,14 +90,17 @@ local function switch(key)
         return
     elseif key == "c" then
         local path = vim.fs.joinpath(vim.fn.stdpath("config"), "cheatsheet.md")
-        local buf = vim.fn.filereadable(path) == 1 and vim.fn.bufadd(path) or 0
-        if buf == 0 or not pcall(vim.fn.bufload, buf) or not api.nvim_buf_is_loaded(buf) then
+        local ok, lines = pcall(vim.fn.readfile, path)
+        if not ok then
             vim.notify("Couldn't load cheat sheet: " .. path, vim.log.levels.WARN)
             return
         end
 
-        vim.bo[buf].buflisted = true
-        vim.bo[buf].bufhidden = "hide"
+        local buf = api.nvim_create_buf(false, true)
+        api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+        vim.bo[buf].bufhidden = "wipe"
+        vim.bo[buf].filetype = "markdown"
+        vim.bo[buf].modifiable = false
         show_panel(buf)
         return
     end

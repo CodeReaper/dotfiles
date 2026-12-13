@@ -156,6 +156,7 @@ local map = vim.keymap.set
 
 -- files and buffer maps
 map("n", "<leader>ff", "<cmd>FzfLua files<cr>")
+map("n", "<leader>fn", "<cmd>Explore .<cr>")
 map("n", "<leader>fb", "<cmd>FzfLua buffers<cr>")
 map("n", "<leader>fg", "<cmd>FzfLua live_grep<cr>")
 map("n", "<leader>ft", "<cmd>FzfLua live_grep regex=TODO|FIXME<cr>")
