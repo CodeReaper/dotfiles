@@ -1,8 +1,12 @@
 -- cspell:disable
 
 -- TODO: consider packages
--- nvim-dap
+-- nvim-dap -- https://tamerlan.dev/a-guide-to-debugging-applications-in-neovim/
 -- nvim-lint
+-- https://github.com/aspeddro/slides.nvim
+-- https://github.com/tpope/vim-sleuth
+-- https://github.com/seblyng/roslyn.nvim
+-- fallback theme: https://github.com/navarasu/onedark.nvim
 
 -- TODO: review all vscode plugins for setup
 -- TODO: investigate a session manager?
@@ -12,6 +16,12 @@
 -- creating files and directories
 -- finalize cspell vs spell vs codebook-lsp adventure
 -- evaulate builtin window management vs overlays
+-- code actions
+-- completions
+
+-- TODO: configure
+-- https://github.com/stevearc/conform.nvim?tab=readme-ov-file#formatters -- https://github.com/CodeReaper/dotfiles/blob/e52ee276c917b88151bbcf96f07fcb3417c3b5c6/.config/nvim/lua/plugin/conform.lua#L5
+-- https://github.com/neovim/nvim-lspconfig/tree/master/lsp -- https://github.com/CodeReaper/dotfiles/blob/e52ee276c917b88151bbcf96f07fcb3417c3b5c6/.config/nvim/lua/lsp.lua#L1
 
 -- -- global settings -- --
 
