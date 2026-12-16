@@ -30,10 +30,20 @@
       "src": "https://github.com/neovim/nvim-lspconfig",
       "version": "2.0.0 - 3.0.0"
     },
+    "rainbow_csv": {
+      "rev": "3f92f374f891f1505bc50fa9391c52ce22565edd",
+      "src": "https://github.com/mechatroner/rainbow_csv",
+      "version": "'4.3.0'"
+    },
     "tokyonight.nvim": {
       "rev": "545d72cde6400835d895160ecb5853874fd5156d",
       "src": "https://github.com/folke/tokyonight.nvim",
       "version": "4.0.0 - 5.0.0"
+    },
+    "vim-sleuth": {
+      "rev": "1d25e8e5dc4062e38cab1a461934ee5e9d59e5a8",
+      "src": "https://github.com/tpope/vim-sleuth",
+      "version": "'v2.0'"
     }
   }
 }

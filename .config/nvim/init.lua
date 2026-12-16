@@ -1,27 +1,5 @@
 -- cspell:disable
 
--- TODO: consider packages
--- nvim-dap -- https://tamerlan.dev/a-guide-to-debugging-applications-in-neovim/
--- nvim-lint
--- https://github.com/aspeddro/slides.nvim
--- https://github.com/tpope/vim-sleuth
--- https://github.com/seblyng/roslyn.nvim
--- fallback theme: https://github.com/navarasu/onedark.nvim
-
--- TODO: review all vscode plugins for setup
--- TODO: investigate a session manager?
-
--- TODO: solve
--- finalize cspell vs spell vs codebook-lsp adventure
--- evaulate builtin window management vs overlays
--- code actions
--- completions
-
--- TODO: configure
--- https://github.com/stevearc/conform.nvim?tab=readme-ov-file#formatters -- https://github.com/CodeReaper/dotfiles/blob/e52ee276c917b88151bbcf96f07fcb3417c3b5c6/.config/nvim/lua/plugin/conform.lua#L5
--- https://github.com/neovim/nvim-lspconfig/tree/master/lsp -- https://github.com/CodeReaper/dotfiles/blob/e52ee276c917b88151bbcf96f07fcb3417c3b5c6/.config/nvim/lua/lsp.lua#L1
--- https://github.com/CodeReaper/dotfiles/blob/main/.config/nvim/lua/diagnostic.lua
-
 -- -- global settings -- --
 
 vim.g.mapleader = ' '
@@ -45,6 +23,8 @@ vim.pack.add({
     { src = "https://github.com/nvim-lualine/lualine.nvim", version = "221ce6b2d999187044529f49da6554a92f740a96" },
     { src = "https://github.com/jiangmiao/auto-pairs",      version = "39f06b873a8449af8ff6a3eee716d3da14d63a76" },
     { src = "https://github.com/lewis6991/gitsigns.nvim",   version = "5be654f2232c10ddcad19c1607a67b6b4b78fc29", },
+    { src = "https://github.com/tpope/vim-sleuth",          version = "v2.0" },
+    { src = "https://github.com/mechatroner/rainbow_csv",   version = "4.3.0" },
 })
 
 -- -- visual settings -- --
@@ -119,7 +99,7 @@ vim.opt.undofile = true                       -- save undo history across sessio
 
 -- lsp
 vim.lsp.config("efm", {
-    filetypes = { "sh" },
+    filetypes = { "sh", "xml" },
     settings = {
         languages = {
             sh = {
@@ -135,13 +115,34 @@ vim.lsp.config("efm", {
                     },
                 },
             },
+            xml = {
+                {
+                    lintCommand = "xmllint --nonet --noout -",
+                    lintStdin = true,
+                    lintIgnoreExitCode = true,
+                    lintSource = "xmllint",
+                    lintFormats = { "-:%l: parser error : %m" },
+                },
+            },
         },
     },
 })
+vim.lsp.config("yayamlls", {
+    cmd = { "yayamlls" },
+    filetypes = { "yaml" },
+    root_markers = { ".yayamlls.yaml", ".git" },
+    -- init_options = {
+    --     kubernetes = {
+    --         schemaUrl =
+    --         "https://raw.githubusercontent.com/CustomResourceDefinition/catalog/main/schema/{group:-core}/{kind@L}_{version@L}.json",
+    --     },
+    -- },
+})
 local servers = {
-    lua_ls = "lua-language-server",
-    gopls = "gopls",
     efm = "efm-langserver",
+    gopls = "gopls",
+    lua_ls = "lua-language-server",
+    yayamlls = "yayamlls",
 }
 for server, executable in pairs(servers) do
     if vim.fn.executable(executable) == 1 then
@@ -166,8 +167,24 @@ require("conform").setup({
         timeout_ms = 500,
         lsp_format = "fallback",
     },
+    formatters_by_ft = {
+        sh = { "shfmt" },
+        yaml = { "yamlfmt" },
+        xml = { "xmllint" },
+    },
 })
 vim.opt.formatexpr = "v:lua.require'conform'.formatexpr()"
+
+-- conditionally configure terraform supprot
+if vim.fn.executable("terraform") == 1 then
+    if vim.fn.executable("terraform-ls") == 1 then
+        vim.lsp.enable("terraformls")
+    end
+
+    local conform = require("conform")
+    conform.formatters_by_ft.terraform = { "terraform_fmt" }
+    conform.formatters_by_ft["terraform-vars"] = { "terraform_fmt" }
+end
 
 -- automatically read updated files
 vim.opt.autoread = true

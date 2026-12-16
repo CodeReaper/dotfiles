@@ -139,7 +139,13 @@ install-neovim: install-alacritty
 	brew install efm-langserver
 	brew install gopls
 	brew install lua-language-server
+	brew install yaml-language-server
+	brew install home-operations/tap/yayamlls -y
+	brew install yamlfmt -y
 	brew install codebook-lsp
+ifeq ($(ZONE),WORK)
+	brew install terraform-ls
+endif
 
 install-casks:
 	brew list --cask discord >/dev/null 2>&1 || brew install --cask discord
