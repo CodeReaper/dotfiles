@@ -74,6 +74,9 @@ require("gitsigns").setup({
     current_line_blame_opts = {
         delay = 150,
     },
+    worktrees = {
+        { gitdir = vim.env.HOME .. "/.stowed", toplevel = vim.env.HOME },
+    },
 })
 
 -- -- behavior settings -- --
@@ -138,10 +141,22 @@ vim.lsp.config("yayamlls", {
     --     },
     -- },
 })
+vim.lsp.config("biome", {
+    cmd = { "biome", "lsp-proxy" },
+    filetypes = { "json", "jsonc", "javascript", "html", "css" },
+    root_dir = function(bufnr, on_dir)
+        local file = vim.api.nvim_buf_get_name(bufnr)
+        if file ~= "" then
+            on_dir(vim.fs.root(bufnr, { "biome.json", "biome.jsonc", ".git" }) or vim.fs.dirname(file))
+        end
+    end,
+})
 local servers = {
+    biome = "biome",
     efm = "efm-langserver",
     gopls = "gopls",
     lua_ls = "lua-language-server",
+    terraformls = "terraform-ls",
     yayamlls = "yayamlls",
 }
 for server, executable in pairs(servers) do
@@ -163,28 +178,32 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- format on save
 require("conform").setup({
-    format_on_save = {
-        timeout_ms = 500,
-        lsp_format = "fallback",
-    },
+    format_on_save = { timeout_ms = 500 },
+    default_format_opts = { lsp_format = "fallback" },
     formatters_by_ft = {
+        ["terraform-vars"] = { "terraform_fmt" },
+        css = { "biome" },
+        html = { "biome" },
+        javascript = { "biome" },
+        json = { "biome" },
+        jsonc = { "biome" },
         sh = { "shfmt" },
-        yaml = { "yamlfmt" },
+        terraform = { "terraform_fmt" },
         xml = { "xmllint" },
+        yaml = { "yamlfmt" },
+        ["_"] = function(bufnr)
+            local clients = vim.lsp.get_clients({
+                bufnr = bufnr,
+                method = "textDocument/formatting",
+            })
+            return #clients == 0 and { "trim_whitespace" } or {}
+        end,
+    },
+    formatters = {
+        biome = { command = "biome" },
     },
 })
 vim.opt.formatexpr = "v:lua.require'conform'.formatexpr()"
-
--- conditionally configure terraform supprot
-if vim.fn.executable("terraform") == 1 then
-    if vim.fn.executable("terraform-ls") == 1 then
-        vim.lsp.enable("terraformls")
-    end
-
-    local conform = require("conform")
-    conform.formatters_by_ft.terraform = { "terraform_fmt" }
-    conform.formatters_by_ft["terraform-vars"] = { "terraform_fmt" }
-end
 
 -- automatically read updated files
 vim.opt.autoread = true

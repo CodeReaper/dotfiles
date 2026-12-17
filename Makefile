@@ -142,6 +142,7 @@ install-neovim: install-alacritty
 	brew install yaml-language-server
 	brew install home-operations/tap/yayamlls -y
 	brew install yamlfmt -y
+	brew install biome
 	brew install codebook-lsp
 ifeq ($(ZONE),WORK)
 	brew install terraform-ls

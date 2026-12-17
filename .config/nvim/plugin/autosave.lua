@@ -1,0 +1,91 @@
+-- local api = vim.api
+-- local uv = vim.uv
+-- local delay = 1000
+-- local attached = {}
+--
+-- local function is_file(path)
+--     if path == "" then
+--         return false
+--     end
+--     local stat = uv.fs_stat(path)
+--     return stat ~= nil and stat.type == "file"
+-- end
+--
+-- local function attach(buf, path)
+--     local timer, err = uv.new_timer()
+--     if not timer then
+--         vim.notify("Autosave could not start: " .. tostring(err), vim.log.levels.ERROR)
+--         return
+--     end
+--
+--     local revision = 0
+--     local saving = false
+--
+--     local function cancel()
+--         revision = revision + 1
+--         timer:stop()
+--     end
+--
+--     local function save()
+--         if not api.nvim_buf_is_loaded(buf) then
+--             return
+--         end
+--
+--         local options = vim.bo[buf]
+--         if options.buftype ~= "" or not options.modified or not options.modifiable or options.readonly then
+--             return
+--         end
+--         if api.nvim_buf_get_name(buf) ~= path or not is_file(path) or not uv.fs_access(path, "W") then
+--             return
+--         end
+--
+--         saving = true
+--         local ok, write_err = pcall(api.nvim_buf_call, buf, vim.cmd.update)
+--         saving = false
+--         if not ok then
+--             vim.notify(("Autosave failed for %s: %s"):format(path, tostring(write_err)), vim.log.levels.ERROR)
+--         end
+--     end
+--
+--     local ok = api.nvim_buf_attach(buf, false, {
+--         on_lines = function()
+--             if saving then
+--                 return
+--             end
+--
+--             revision = revision + 1
+--             local edit = revision
+--             timer:start(delay, 0, vim.schedule_wrap(function()
+--                 if edit == revision then
+--                     save()
+--                 end
+--             end))
+--         end,
+--         on_reload = cancel,
+--         on_detach = function()
+--             cancel()
+--             timer:close()
+--             attached[buf] = nil
+--         end,
+--     })
+--
+--     if ok then
+--         attached[buf] = true
+--     else
+--         timer:close()
+--     end
+-- end
+--
+-- api.nvim_create_autocmd("BufReadPost", {
+--     callback = function(event)
+--         local buf = event.buf
+--         if attached[buf] or vim.bo[buf].buftype ~= "" then
+--             return
+--         end
+--
+--         local path = api.nvim_buf_get_name(buf)
+--         if is_file(path) then
+--             attach(buf, path)
+--         end
+--     end,
+-- })
