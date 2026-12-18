@@ -155,10 +155,14 @@ local servers = {
     biome = "biome",
     efm = "efm-langserver",
     gopls = "gopls",
-    taplo = "taplo",
     lua_ls = "lua-language-server",
     roslyn_ls = "roslyn-language-server",
+    ruff = "ruff",
+    rumdl = "rumdl",
+    sqruff = "sqruff",
+    taplo = "taplo",
     terraformls = "terraform-ls",
+    ty = "ty",
     yayamlls = "yayamlls",
 }
 for server, executable in pairs(servers) do
@@ -189,9 +193,11 @@ require("conform").setup({
         javascript = { "biome" },
         json = { "biome" },
         jsonc = { "biome" },
+        python = { "ruff_format" },
         sh = { "shfmt" },
-        toml = { "taplo" },
+        sql = { "sqruff" },
         terraform = { "terraform_fmt" },
+        toml = { "taplo" },
         xml = { "xmllint" },
         yaml = { "yamlfmt" },
         ["_"] = function(bufnr)

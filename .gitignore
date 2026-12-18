@@ -33,6 +33,12 @@
 !.config/setup/
 !.config/setup/**
 
+!.config/rumdl/
+!.config/rumdl/**
+
+!.config/sqruff/
+!.config/sqruff/**
+
 !.vscode/
 !.vscode/settings.json
 

@@ -16,3 +16,6 @@ bindings = [
   { key = "ArrowLeft", mods = "Option", mode = "~Vi|~Search", chars = "\u001bb" },
   { key = "ArrowRight", mods = "Option", mode = "~Vi|~Search", chars = "\u001bf" },
 ]
+
+[window]
+startup_mode = "Maximized"
