@@ -213,7 +213,13 @@ vim.api.nvim_create_autocmd(
 )
 
 -- file explorer
-require "fzf-lua".setup({ "telescope", winopts = { preview = { default = "bat" } } })
+require "fzf-lua".setup({
+    "telescope",
+    files = {
+        file_ignore_patterns = { "node_modules" },
+    },
+    winopts = { preview = { default = "bat" } }
+})
 
 -- keybindings
 local map = vim.keymap.set

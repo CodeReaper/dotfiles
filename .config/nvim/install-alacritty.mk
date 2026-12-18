@@ -45,3 +45,4 @@ restore-alacritty:
 	test -d $(APP).backup
 	-rm -rf $(APP)
 	mv $(APP).backup $(APP)
+
