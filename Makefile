@@ -5,8 +5,6 @@ ifeq ($(origin ZONE),undefined)
 $(error ZONE is not set)
 endif
 
-CODE := /Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin/code
-
 all: setup install
 
 setup:
@@ -14,7 +12,7 @@ setup:
 	-test -d .git && ! test -d .stowed && mv .git .stowed
 	make -f .config/setup/defaults.mk
 
-install: install-rosetta install-brew install-brews install-nvim install-casks install-autoupdate install-asdf install-apps install-code-extensions
+install: install-rosetta install-brew install-brews install-nvim install-vscode install-casks install-autoupdate install-asdf install-apps
 ifeq ($(ZONE),WORK)
 	make install-dotnet
 endif
@@ -59,7 +57,10 @@ ifeq ($(ZONE),WORK)
 endif
 
 install-nvim:
-	make -f .config/nvim/install-nvim.mk
+	make -f .config/setup/install-nvim.mk
+
+install-vscode:
+	make -f .config/setup/install-vscode.mk
 
 install-casks:
 	brew list --cask discord >/dev/null 2>&1 || brew install --cask discord
@@ -67,7 +68,6 @@ install-casks:
 	brew list --cask macpass >/dev/null 2>&1 || brew install --cask macpass
 	brew list --cask rectangle >/dev/null 2>&1 || brew install --cask rectangle
 	brew list --cask spotify >/dev/null 2>&1 || brew install --cask spotify
-	brew list --cask visual-studio-code >/dev/null 2>&1 || brew install --cask visual-studio-code
 	brew list --cask macdirstat >/dev/null 2>&1 || brew install --cask macdirstat
 ifeq ($(ZONE),PERSONAL)
 	brew list --cask steam >/dev/null 2>&1 || brew install --cask steam
@@ -104,36 +104,6 @@ ifeq ($(ZONE),WORK)
 	mas install 1451685025 # wireguard
 endif
 
-install-code-extensions:
-	$(CODE) \
-		--install-extension bierner.markdown-mermaid \
-		--install-extension DavidAnson.vscode-markdownlint \
-		--install-extension dbankier.vscode-quick-select \
-		--install-extension eamodio.gitlens \
-		--install-extension editorconfig.editorconfig \
-		--install-extension enkia.tokyo-night \
-		--install-extension esbenp.prettier-vscode \
-		--install-extension github.vscode-github-actions \
-		--install-extension golang.go \
-		--install-extension hashicorp.terraform \
-		--install-extension mechatroner.rainbow-csv \
-		--install-extension mkhl.shfmt \
-		--install-extension ms-kubernetes-tools.vscode-kubernetes-tools \
-		--install-extension redhat.vscode-xml \
-		--install-extension redhat.vscode-yaml \
-		--install-extension sst-dev.opencode \
-		--install-extension streetsidesoftware.code-spell-checker \
-		--install-extension timonwong.shellcheck \
-		--install-extension wayou.vscode-todo-highlight
-ifeq ($(ZONE),WORK)
-# sleep to avoid overloading poorly implemented extension system
-	@sleep 2
-	$(CODE) \
-		--install-extension grafana.grafana-alloy \
-		--install-extension ms-dotnettools.csdevkit \
-		--install-extension redhat.ansible
-endif
-
 install-dotnet:
 	make -f .config/setup/install-dotnet.mk
 
@@ -148,5 +118,5 @@ list:
 	brew list --installed-on-request
 	brew list --cask
 	mas list
-	$(CODE) --list-extensions
+	/Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin/code --list-extensions
 	asdf plugin list
