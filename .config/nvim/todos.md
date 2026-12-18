@@ -4,6 +4,7 @@
 -- https://github.com/aspeddro/slides.nvim
 -- nvim-dap -- https://tamerlan.dev/a-guide-to-debugging-applications-in-neovim/
 -- nvim-lint
+-- hrsh7th/nvim-cmp
 -- https://github.com/seblyng/roslyn.nvim
 -- https://github.com/grafana/vim-alloy if alloy on path
 -- https://github.com/iamcco/markdown-preview.nvim
@@ -49,3 +50,12 @@ keybindings in alacritty:
 ```
 
 plus https://github.com/alacritty/alacritty/issues/8890
+
+
+```
+-- Move lines up or down in normal and visual mode.
+vim.keymap.set('n', '<A-j>', '<cmd>m .+1<CR>==', { silent = true })
+vim.keymap.set('n', '<A-k>', '<cmd>m .-2<CR>==', { silent = true })
+vim.keymap.set('v', '<A-j>', ":m '>+1<CR>gv=gv", { silent = true })
+vim.keymap.set('v', '<A-k>', ":m '<-2<CR>gv=gv", { silent = true })
+```

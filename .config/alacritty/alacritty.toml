@@ -3,3 +3,10 @@ ALACRITTY_START_AT_HOME = "1"
 
 [font]
 size = 14.0
+
+[keyboard]
+bindings = [
+    { key = "W", mods = "Command", action = "None" },
+    { key = "T", mods = "Command", action = "None" },
+    { key = "M", mods = "Command", action = "None" },
+]
