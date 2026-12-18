@@ -6,7 +6,13 @@ size = 14.0
 
 [keyboard]
 bindings = [
-    { key = "W", mods = "Command", action = "None" },
-    { key = "T", mods = "Command", action = "None" },
-    { key = "M", mods = "Command", action = "None" },
+  # override shortcuts
+  { key = "Q", mods = "Command", action = "None" },
+  { key = "W", mods = "Command", action = "None" },
+  { key = "W", mods = "Command|Shift", action = "Quit" },
+  { key = "T", mods = "Command", action = "None" },
+  { key = "M", mods = "Command", action = "None" },
+  # macOS style word movement
+  { key = "ArrowLeft", mods = "Option", mode = "~Vi|~Search", chars = "\u001bb" },
+  { key = "ArrowRight", mods = "Option", mode = "~Vi|~Search", chars = "\u001bf" },
 ]

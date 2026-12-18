@@ -155,7 +155,9 @@ local servers = {
     biome = "biome",
     efm = "efm-langserver",
     gopls = "gopls",
+    taplo = "taplo",
     lua_ls = "lua-language-server",
+    roslyn_ls = "roslyn-language-server",
     terraformls = "terraform-ls",
     yayamlls = "yayamlls",
 }
@@ -188,6 +190,7 @@ require("conform").setup({
         json = { "biome" },
         jsonc = { "biome" },
         sh = { "shfmt" },
+        toml = { "taplo" },
         terraform = { "terraform_fmt" },
         xml = { "xmllint" },
         yaml = { "yamlfmt" },

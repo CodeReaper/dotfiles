@@ -13,10 +13,11 @@ install-nvim:
 	brew install home-operations/tap/yayamlls -y
 	brew install yamlfmt -y
 	brew install biome
+	brew install taplo
 	brew install codebook-lsp
 ifeq ($(ZONE),WORK)
 	brew install terraform-ls
+	dotnet tool install --global roslyn-language-server --prerelease
 endif
-
-install-alacritty:
 	make -f .config/nvim/install-alacritty.mk
+

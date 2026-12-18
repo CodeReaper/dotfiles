@@ -27,29 +27,12 @@
 | Type | Likely Homebrew tool |
 |---|---|
 | Markdown (rule-based fixes) | `rumdl` |
-| C# (format-on-type) | `dotnet` for the SDK; Roslyn LSP handles on-type formatting and has no Homebrew Core formula |
 | Python | `ruff` (`ruff format`) |
-| TOML | `taplo` |
 | SQL | `sqlfluff` (choose the SQL dialect) |
 | Nginx config | `nginxfmt` is a candidate, but it has no Homebrew Core formula |
 | Helm templates (Go templates, not YAML) | No Homebrew formatter selected; `helm` does not format template source |
 | Ansible Jinja templates | `djlint` for HTML templates only; no general-purpose formatter selected |
 | Ansible INI inventory | No Homebrew formatter selected |
-
-keybindings in alacritty:
-
-```
-     Yes. To make ⌘W, ⌘T, and ⌘M do nothing in Alacritty, add this to ~/.config/alacritty/alacritty.toml:
-
-     [keyboard]
-     bindings = [
-       { key = "W", mods = "Command", action = "None" },
-       { key = "T", mods = "Command", action = "None" },
-       { key = "M", mods = "Command", action = "None" },
-     ]
-```
-
-plus https://github.com/alacritty/alacritty/issues/8890
 
 
 ```
