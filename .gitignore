@@ -5,13 +5,10 @@
 !.agents/skills/**
 
 !.config/
+
 !.config/alacritty/
 !.config/alacritty/**
-!.config/nvim/
-!.config/nvim/**
 
-!.config/agents/
-!.config/agents/**
 !.config/opencode/
 !.config/opencode/AGENTS.md
 !.config/opencode/agents/
@@ -29,6 +26,9 @@
 !.config/opencode/profiles/*/
 !.config/opencode/profiles/*/opencode.jsonc
 !.config/opencode/profiles/*/cli.json
+
+!.config/nvim/
+!.config/nvim/**
 
 !.config/setup/
 !.config/setup/**
@@ -58,6 +58,7 @@
 
 !.aliases
 !.editorconfig
+!.fdignore
 !.gitconfig
 !.gitignore
 !.gitignore.global
