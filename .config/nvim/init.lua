@@ -8,6 +8,7 @@ vim.g.loaded_ruby_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_node_provider = 0
 vim.g.have_nerd_font = true
+vim.g.AutoPairsMapCR = 0
 
 -- additional file types
 vim.filetype.add({
@@ -81,24 +82,28 @@ require("gitsigns").setup({
 
 -- -- behavior settings -- --
 
-vim.opt.completeopt = "menu,menuone,noselect" -- show even one completion without preselecting it
-vim.opt.confirm = true                        -- prompt before discarding unsaved changes
+vim.opt.confirm = true                          -- prompt before discarding unsaved changes
 
-vim.opt.expandtab = true                      -- insert spaces instead of tabs
-vim.opt.shiftwidth = 4                        -- indent by four spaces
-vim.opt.tabstop = 4                           -- set tab stops every four columns
+vim.opt.expandtab = true                        -- insert spaces instead of tabs
+vim.opt.shiftwidth = 4                          -- indent by four spaces
+vim.opt.tabstop = 4                             -- set tab stops every four columns
 
-vim.opt.ignorecase = true                     -- ignore case in searches by default
-vim.opt.smartcase = true                      -- match case when the search contains uppercase
+vim.opt.ignorecase = true                       -- ignore case in searches by default
+vim.opt.smartcase = true                        -- match case when the search contains uppercase
 vim.opt.spell = vim.fn.executable("codebook-lsp") == 0
-vim.opt.spelllang = 'en_us,en_gb'             -- accept US and UK English spellings
+vim.opt.spelllang = 'en_us,en_gb'               -- accept US and UK English spellings
 
-vim.opt.scrolloff = 8                         -- keep eight lines above and below the cursor when possible
-vim.opt.splitbelow = true                     -- open horizontal splits below the current window
-vim.opt.splitright = true                     -- open vertical splits to the right
+vim.opt.scrolloff = 8                           -- keep eight lines above and below the cursor when possible
+vim.opt.splitbelow = true                       -- open horizontal splits below the current window
+vim.opt.splitright = true                       -- open vertical splits to the right
 
-vim.opt.swapfile = false                      -- disable swap files
-vim.opt.undofile = true                       -- save undo history across sessions
+vim.opt.swapfile = false                        -- disable swap files
+vim.opt.undofile = true                         -- save undo history across sessions
+
+vim.opt.autocomplete = true                     -- show completion while typing
+vim.opt.complete = "F"                          -- use completefunc as the only completion source
+vim.opt.completeopt = "menu,menuone,noselect"   -- show even one completion without preselecting it
+vim.opt.completefunc = "v:lua.vim.lsp.omnifunc" -- get suggestions from attached LSP clients
 
 -- lsp
 vim.lsp.config("efm", {
@@ -176,7 +181,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
         if client and client:supports_method("textDocument/completion") then
             vim.lsp.completion.enable(true, client.id, ev.buf, {
-                autotrigger = true,
+                cmp = function(a, b)
+                    local a_word = a.word or a.abbr or ""
+                    local b_word = b.word or b.abbr or ""
+                    local a_len = vim.fn.strchars(a_word)
+                    local b_len = vim.fn.strchars(b_word)
+
+                    if a_len ~= b_len then
+                        return a_len < b_len
+                    end
+
+                    return a_word < b_word
+                end,
             })
         end
     end,
@@ -244,6 +260,33 @@ map("n", "<leader>fh", "<cmd>FzfLua history cwd_only=true<cr>")
 
 map("n", "<leader>w", "<cmd>wall<cr>")
 
+-- completion handling
+map("i", "<C-Space>", "<C-n>")
+map("i", "<Tab>", function()
+    if vim.fn.pumvisible() == 1 then
+        local selected = vim.fn.complete_info({ "selected" }).selected
+        return selected == -1 and "<C-n><C-y>" or "<C-y>"
+    end
+
+    if vim.snippet.active({ direction = 1 }) then
+        return "<Cmd>lua vim.snippet.jump(1)<CR>"
+    end
+
+    return "<Tab>"
+end, { expr = true, silent = true, desc = "Accept completion, jump snippet, or indent" })
+map("i", "<CR>", function()
+    if vim.fn.pumvisible() == 1 then
+        local selected = vim.fn.complete_info({ "selected" }).selected
+        return selected == -1 and "<C-n><C-y>" or "<C-y>"
+    end
+
+    if vim.b.autopairs_loaded == 1 then
+        return "<CR><Plug>AutoPairsReturn"
+    end
+
+    return "<CR>"
+end, { expr = true, silent = true, desc = "Accept completion or insert newline" })
+
 -- debugging maps
 map("n", "<leader>di", "<cmd>lua vim.diagnostic.open_float()<cr>")
 
@@ -257,3 +300,13 @@ map("n", "[g", "<cmd>Gitsigns nav_hunk prev<cr>")
 map({ "n", "x" }, "y", '"+y')
 map("n", "p", '"+p')
 map("x", "p", '"+P')
+
+-- move lines
+map('n', '<A-Down>', '<cmd>m .+1<CR>==', { silent = true })
+map('n', '<A-Up>', '<cmd>m .-2<CR>==', { silent = true })
+map('v', '<A-Down>', ":m '>+1<CR>gv=gv", { silent = true })
+map('v', '<A-Up>', ":m '<-2<CR>gv=gv", { silent = true })
+map('n', '∆', '<cmd>m .+1<CR>==', { silent = true })
+map('n', '˚', '<cmd>m .-2<CR>==', { silent = true })
+map('v', '∆', ":m '>+1<CR>gv=gv", { silent = true })
+map('v', '˚', ":m '<-2<CR>gv=gv", { silent = true })
