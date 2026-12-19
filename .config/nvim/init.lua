@@ -153,7 +153,7 @@ vim.lsp.config("biome", {
     root_dir = function(bufnr, on_dir)
         local file = vim.api.nvim_buf_get_name(bufnr)
         if file ~= "" then
-            on_dir(vim.fs.root(bufnr, { "biome.json", "biome.jsonc", ".git" }) or vim.fs.dirname(file))
+            on_dir(vim.fs.root(bufnr, ".git") or vim.fs.dirname(file))
         end
     end,
 })
@@ -226,7 +226,24 @@ require("conform").setup({
         end,
     },
     formatters = {
-        biome = { command = "biome" },
+        -- Use Prettier-style spaces unless EditorConfig specifies an indent style.
+        -- Start Biome's EditorConfig lookup from the buffer's directory.
+        -- Both presets add trailing commas in multiline JSONC, but not in strict JSON.
+        biome = {
+            command = "biome",
+            cwd = function(_, ctx)
+                return ctx.dirname
+            end,
+            env = function(_, ctx)
+                local rules = vim.b[ctx.buf].editorconfig
+                local style = type(rules) == "table" and rules.indent_style
+                local config = (style == "space" or style == "tab")
+                    and "biome-editorconfig.json"
+                    or "biome-prettier.json"
+                local config_path = vim.fs.joinpath(vim.fn.stdpath("config"), "formatter", config)
+                return { BIOME_CONFIG_PATH = config_path }
+            end,
+        },
     },
 })
 vim.opt.formatexpr = "v:lua.require'conform'.formatexpr()"
@@ -328,9 +345,11 @@ map('n', '<C-d>', '<C-d>zz', { desc = 'Center cursor in screen when navigating d
 map('n', 'n', 'nzz', { desc = 'Center cursor in screen when searching down' })
 map('n', 'N', 'Nzz', { desc = 'Center cursor in screen when searching down' })
 
--- Skip to the start and end of the current line in insert mode.
--- map('i', '<A-left>', '<C-o>_', { desc = 'Skip to the start of the line in insert mode' })
--- map('i', '<A-right>', '<C-o>$', { desc = 'Skip to the end of the line in insert mode' })
+-- Emulate macOS text movement in insert mode
+map('i', '<D-Left>', '<Home>', { desc = 'Move to start of line' })
+map('i', '<D-Right>', '<End>', { desc = 'Move to end of line' })
+map('i', '<A-Left>', function() vim.fn.search([[\<]], 'bW') end, { desc = 'Move to start of previous word' })
+map('i', '<A-Right>', function() vim.fn.search([[\>]], 'W') end, { desc = 'Move to end of next word' })
 
 -- Dedent with shift-tab in insert mode.
 map('i', '<S-Tab>', '<C-o><<', { desc = 'Dedent in insert mode' })

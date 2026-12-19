@@ -1,0 +1,15 @@
+{
+	"formatter": {
+		"useEditorconfig": true
+	},
+	"overrides": [
+		{
+			"includes": ["**/*.jsonc"],
+			"json": {
+				"formatter": {
+					"trailingCommas": "all"
+				}
+			}
+		}
+	]
+}
