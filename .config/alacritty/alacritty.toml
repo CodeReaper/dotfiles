@@ -8,10 +8,24 @@ size = 14.0
 bindings = [
   # override shortcuts
   { key = "Q", mods = "Command", action = "None" },
+  { key = "M", mods = "Command", action = "None" },
+
+  # - add shift to close window shortcut
   { key = "W", mods = "Command", action = "None" },
   { key = "W", mods = "Command|Shift", action = "Quit" },
+
+  # - disable tabs and their shortcuts
   { key = "T", mods = "Command", action = "None" },
-  { key = "M", mods = "Command", action = "None" },
+  { key = "1", mods = "Command", action = "ReceiveChar" },
+  { key = "2", mods = "Command", action = "ReceiveChar" },
+  { key = "3", mods = "Command", action = "ReceiveChar" },
+  { key = "4", mods = "Command", action = "ReceiveChar" },
+  { key = "5", mods = "Command", action = "ReceiveChar" },
+  { key = "6", mods = "Command", action = "ReceiveChar" },
+  { key = "7", mods = "Command", action = "ReceiveChar" },
+  { key = "8", mods = "Command", action = "ReceiveChar" },
+  { key = "9", mods = "Command", action = "ReceiveChar" },
+
   # macOS style word movement
   { key = "ArrowLeft", mods = "Option", mode = "~Vi|~Search", chars = "\u001bb" },
   { key = "ArrowRight", mods = "Option", mode = "~Vi|~Search", chars = "\u001bf" },

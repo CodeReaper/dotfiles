@@ -2,6 +2,7 @@ include .env
 
 install-nvim:
 	brew install neovim
+	brew install tree-sitter-cli
 	brew install ripgrep
 	brew install fd
 	brew install fzf

@@ -10,22 +10,18 @@ vim.g.loaded_node_provider = 0
 vim.g.have_nerd_font = true
 vim.g.AutoPairsMapCR = 0
 
--- additional file types
-vim.filetype.add({
-    extension = { gotmpl = "gotmpl" },
-})
-
 -- setup packages
 vim.pack.add({
-    { src = "https://github.com/navarasu/onedark.nvim",     version = vim.version.range('1.4') },
-    { src = "https://github.com/neovim/nvim-lspconfig",     version = vim.version.range('2.x') },
-    { src = "https://github.com/stevearc/conform.nvim",     version = vim.version.range('9.x') },
-    { src = "https://github.com/ibhagwan/fzf-lua",          version = "ab9617d6f61075aec53d648416d61aa9c0b1f8cf" },
-    { src = "https://github.com/nvim-lualine/lualine.nvim", version = "221ce6b2d999187044529f49da6554a92f740a96" },
-    { src = "https://github.com/jiangmiao/auto-pairs",      version = "39f06b873a8449af8ff6a3eee716d3da14d63a76" },
-    { src = "https://github.com/lewis6991/gitsigns.nvim",   version = "5be654f2232c10ddcad19c1607a67b6b4b78fc29", },
-    { src = "https://github.com/tpope/vim-sleuth",          version = "v2.0" },
-    { src = "https://github.com/mechatroner/rainbow_csv",   version = "4.3.0" },
+    { src = "https://github.com/navarasu/onedark.nvim",           version = vim.version.range('1.4') },
+    { src = "https://github.com/neovim/nvim-lspconfig",           version = vim.version.range('2.x') },
+    { src = "https://github.com/stevearc/conform.nvim",           version = vim.version.range('9.x') },
+    { src = "https://github.com/ibhagwan/fzf-lua",                version = "ab9617d6f61075aec53d648416d61aa9c0b1f8cf" },
+    { src = "https://github.com/nvim-lualine/lualine.nvim",       version = "221ce6b2d999187044529f49da6554a92f740a96" },
+    { src = "https://github.com/jiangmiao/auto-pairs",            version = "39f06b873a8449af8ff6a3eee716d3da14d63a76" },
+    { src = "https://github.com/lewis6991/gitsigns.nvim",         version = "5be654f2232c10ddcad19c1607a67b6b4b78fc29", },
+    { src = "https://github.com/tpope/vim-sleuth",                version = "v2.0" },
+    { src = "https://github.com/mechatroner/rainbow_csv",         version = "4.3.0" },
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "ac130d8d0b6bbcd7e1bb77c350790739557b224b" },
 })
 
 -- -- visual settings -- --
@@ -80,6 +76,14 @@ require("gitsigns").setup({
         { gitdir = vim.env.HOME .. "/.stowed", toplevel = vim.env.HOME },
     },
 })
+
+-- setup diagnostics
+vim.diagnostic.config {
+    update_in_insert = false,
+    severity_sort = true,
+    float = { border = 'rounded', source = 'if_many' },
+    underline = { severity = vim.diagnostic.severity.ERROR },
+}
 
 -- -- behavior settings -- --
 
@@ -226,8 +230,8 @@ require("conform").setup({
         end,
     },
     formatters = {
-        -- Use Prettier-style spaces unless EditorConfig specifies an indent style.
         -- Start Biome's EditorConfig lookup from the buffer's directory.
+        -- Use Prettier-style spaces unless EditorConfig specifies an indent style.
         -- Both presets add trailing commas in multiline JSONC, but not in strict JSON.
         biome = {
             command = "biome",
@@ -305,8 +309,33 @@ map("i", "<CR>", function()
     return "<CR>"
 end, { expr = true, silent = true, desc = "Accept completion or insert newline" })
 
--- debugging maps
-map("n", "<leader>di", "<cmd>lua vim.diagnostic.open_float()<cr>")
+-- diagnostic maps
+local function jump_diagnostic(direction)
+    local win = vim.api.nvim_get_current_win()
+    local popup = vim.w[win].diagnostic_popup
+    vim.w[win].diagnostic_popup = nil
+
+    if popup and vim.api.nvim_win_is_valid(popup) then
+        vim.api.nvim_win_close(popup, false)
+    end
+
+    vim.diagnostic.jump({
+        count = direction * vim.v.count1,
+        on_jump = function(_, buf)
+            if vim.api.nvim_get_current_win() ~= win or vim.api.nvim_get_current_buf() ~= buf then
+                return
+            end
+
+            local _, opened = vim.diagnostic.open_float({
+                scope = "cursor",
+                focusable = false,
+            })
+            vim.w[win].diagnostic_popup = opened
+        end,
+    })
+end
+map("n", "[d", function() jump_diagnostic(-1) end, { desc = "Show previous diagnostic" })
+map("n", "]d", function() jump_diagnostic(1) end, { desc = "Show next diagnostic" })
 
 -- git maps
 map("n", "<leader>gb", "<cmd>Gitsigns blame<cr>")

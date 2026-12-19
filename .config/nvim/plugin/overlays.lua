@@ -1,17 +1,18 @@
 local api = vim.api
 local apps = {
-    o = { cmd = { "opencode" } },
-    t = {},
+    [3] = { cmd = { "opencode" } },
+    [4] = {},
 }
-local custom_leader = ",,"
 local keys = {
-    o = "OpenCode panel",
-    t = "Shell panel",
-    c = "Cheat sheet",
-    n = "Return to editor",
-    h = "Hide panel",
+    "Focus editor 1",
+    "Focus or split editor 2",
+    "OpenCode panel",
+    "Shell panel",
+    "Hide panel",
+    "Cheat sheet",
 }
 local panel, editor
+local editors = {}
 
 local function is_editor(win, tab)
     return win and win ~= panel and api.nvim_win_is_valid(win)
@@ -30,10 +31,30 @@ local function find_editor(tab)
     end
 end
 
-local function return_target()
+local function focus_editor(key)
     local tab = api.nvim_get_current_tabpage()
-    if panel and api.nvim_win_is_valid(panel) and api.nvim_win_get_tabpage(panel) == tab then
-        return find_editor(tab)
+    local windows = editors[tab] or {}
+    editors[tab] = windows
+
+    if not is_editor(windows[2], tab) then
+        windows[2] = nil
+    end
+    if not is_editor(windows[1], tab) then
+        local current = api.nvim_get_current_win()
+        windows[1] = windows[2] or (is_editor(current, tab) and current) or find_editor(tab)
+        windows[2] = nil
+    end
+
+    local win = windows[key] or windows[1]
+    if not win then
+        return
+    end
+    if api.nvim_get_current_win() ~= win then
+        api.nvim_set_current_win(win)
+    end
+    if key == 2 and not windows[2] then
+        vim.cmd("rightbelow vsplit")
+        windows[2] = api.nvim_get_current_win()
     end
 end
 
@@ -79,16 +100,13 @@ local function show_panel(buf)
 end
 
 local function switch(key)
-    if key == "n" then
-        local win = return_target()
-        if win and win ~= api.nvim_get_current_win() then
-            api.nvim_set_current_win(win)
-        end
+    if key == 1 or key == 2 then
+        focus_editor(key)
         return
-    elseif key == "h" then
+    elseif key == 5 then
         hide()
         return
-    elseif key == "c" then
+    elseif key == 6 then
         local path = vim.fs.joinpath(vim.fn.stdpath("config"), "cheatsheet.md")
         local ok, lines = pcall(vim.fn.readfile, path)
         if not ok then
@@ -135,9 +153,9 @@ local function switch(key)
         end
         app.buf, app.job = buf, job
 
-        for target, desc in pairs(keys) do
-            vim.keymap.set("t", custom_leader .. target, function()
-                if target == "n" and not return_target() then
+        for target, desc in ipairs(keys) do
+            vim.keymap.set("t", "<D-" .. target .. ">", function()
+                if (target == 1 or target == 2) and not find_editor(api.nvim_get_current_tabpage()) then
                     return
                 end
                 vim.cmd.stopinsert()
@@ -152,8 +170,8 @@ local function switch(key)
     vim.cmd.startinsert()
 end
 
-for key, desc in pairs(keys) do
-    vim.keymap.set("n", custom_leader .. key, function()
+for key, desc in ipairs(keys) do
+    vim.keymap.set("n", "<D-" .. key .. ">", function()
         switch(key)
     end, { desc = desc })
 end

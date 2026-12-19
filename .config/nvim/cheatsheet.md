@@ -1,10 +1,13 @@
-## Panel shortcuts
+## Editor and panel shortcuts
 
-- `,,c` — Open or return to the cheat sheet panel.
-- `,,t` — Open or return to the shell panel.
-- `,,o` — Open or return to the OpenCode panel.
-- `,,n` — Focus the editor without closing the panel.
-- `,,h` — Hide all panels.
+- `Cmd+1` — Focus editor window 1.
+- `Cmd+2` — Focus editor window 2, or split window 1 to create it on the right.
+- `Cmd+3` — Open or return to the OpenCode panel in Terminal mode.
+- `Cmd+4` — Open or return to the shell panel in Terminal mode.
+- `Cmd+5` — Hide the panel without closing either editor window.
+- `Cmd+6` — Open the cheat sheet panel.
+
+These shortcuts work in Normal mode and in Terminal mode inside the app panel. Use `:q` to close an editor split.
 
 ## Navigation
 

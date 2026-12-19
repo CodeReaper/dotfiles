@@ -30,6 +30,11 @@
       "src": "https://github.com/neovim/nvim-lspconfig",
       "version": "2.0.0 - 3.0.0"
     },
+    "nvim-treesitter": {
+      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter",
+      "version": "'ac130d8d0b6bbcd7e1bb77c350790739557b224b'"
+    },
     "onedark.nvim": {
       "rev": "8bdecba8ab17ce2736e878631e9b2e2b433998ac",
       "src": "https://github.com/navarasu/onedark.nvim",
