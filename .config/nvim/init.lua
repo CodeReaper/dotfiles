@@ -17,7 +17,7 @@ vim.filetype.add({
 
 -- setup packages
 vim.pack.add({
-    { src = "https://github.com/folke/tokyonight.nvim",     version = vim.version.range('4.x') },
+    { src = "https://github.com/navarasu/onedark.nvim",     version = vim.version.range('1.4') },
     { src = "https://github.com/neovim/nvim-lspconfig",     version = vim.version.range('2.x') },
     { src = "https://github.com/stevearc/conform.nvim",     version = vim.version.range('9.x') },
     { src = "https://github.com/ibhagwan/fzf-lua",          version = "ab9617d6f61075aec53d648416d61aa9c0b1f8cf" },
@@ -41,7 +41,8 @@ vim.opt.cmdheight = 0         -- set the command line height to 0 to hide it whe
 vim.opt.showmode = false      -- let lualine show the mode
 
 -- theme
-vim.cmd.colorscheme("tokyonight-night")
+require("onedark").setup({ style = "darker" })
+require("onedark").load()
 
 -- update title
 if vim.env.ALACRITTY_WINDOW_ID and not vim.env.TMUX then
@@ -295,7 +296,8 @@ map("n", "<leader>gb", "<cmd>Gitsigns blame<cr>")
 map("n", "]g", "<cmd>Gitsigns nav_hunk next<cr>")
 map("n", "[g", "<cmd>Gitsigns nav_hunk prev<cr>")
 
--- remaps
+-- remaps ---
+
 -- yanks and paste always uses the system clipboard
 map({ "n", "x" }, "y", '"+y')
 map("n", "p", '"+p')
@@ -310,3 +312,27 @@ map('n', '∆', '<cmd>m .+1<CR>==', { silent = true })
 map('n', '˚', '<cmd>m .-2<CR>==', { silent = true })
 map('v', '∆', ":m '>+1<CR>gv=gv", { silent = true })
 map('v', '˚', ":m '<-2<CR>gv=gv", { silent = true })
+
+-- Add undo breakpoints
+map('i', ',', ',<C-g>u', { desc = 'Add undo breakpoint for comma' })
+map('i', '.', '.<C-g>u', { desc = 'Add undo breakpoint for period' })
+map('i', ';', ';<C-g>u', { desc = 'Add undo breakpoint for semicolon' })
+map('i', ' ', ' <C-g>u', { desc = 'Add undo breakpoint for space bar' })
+
+-- Clear search highlights when pressing <Esc> in normal mode
+map('n', '<Esc>', '<cmd>nohls<CR>')
+
+-- Center the cursor in the screen then navigating up or down.
+map('n', '<C-u>', '<C-u>zz', { desc = 'Center cursor in screen when navigating up' })
+map('n', '<C-d>', '<C-d>zz', { desc = 'Center cursor in screen when navigating down' })
+map('n', 'n', 'nzz', { desc = 'Center cursor in screen when searching down' })
+map('n', 'N', 'Nzz', { desc = 'Center cursor in screen when searching down' })
+
+-- Skip to the start and end of the current line in insert mode.
+-- map('i', '<A-left>', '<C-o>_', { desc = 'Skip to the start of the line in insert mode' })
+-- map('i', '<A-right>', '<C-o>$', { desc = 'Skip to the end of the line in insert mode' })
+
+-- Dedent with shift-tab in insert mode.
+map('i', '<S-Tab>', '<C-o><<', { desc = 'Dedent in insert mode' })
+map('v', '>', '>gv', { desc = 'Repeat last selection after indenting' })
+map('v', '<', '<gv', { desc = 'Repeat last selection after dedenting' })

@@ -30,6 +30,11 @@
       "src": "https://github.com/neovim/nvim-lspconfig",
       "version": "2.0.0 - 3.0.0"
     },
+    "onedark.nvim": {
+      "rev": "8bdecba8ab17ce2736e878631e9b2e2b433998ac",
+      "src": "https://github.com/navarasu/onedark.nvim",
+      "version": "1.4.0 - 1.5.0"
+    },
     "rainbow_csv": {
       "rev": "3f92f374f891f1505bc50fa9391c52ce22565edd",
       "src": "https://github.com/mechatroner/rainbow_csv",
