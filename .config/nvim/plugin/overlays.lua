@@ -68,6 +68,7 @@ local function hide()
                 api.nvim_set_current_win(win)
             end
         else
+            vim.wo[panel].winfixwidth = false
             api.nvim_win_set_buf(panel, api.nvim_create_buf(true, false))
         end
     end
@@ -77,6 +78,26 @@ end
 api.nvim_create_autocmd("SessionWritePre", {
     callback = hide,
 })
+
+local function balance_editors()
+    local windows = editors[api.nvim_get_current_tabpage()]
+    if not windows or not windows[2] then
+        return
+    end
+
+    local kind, columns = unpack(vim.fn.winlayout())
+    if kind ~= "row" or #columns ~= 3 then
+        return
+    end
+
+    local left, right, app = unpack(columns)
+    if left[1] == "leaf" and right[1] == "leaf" and app[1] == "leaf" and app[2] == panel
+        and ((left[2] == windows[1] and right[2] == windows[2])
+            or (left[2] == windows[2] and right[2] == windows[1]))
+    then
+        vim.cmd("wincmd =")
+    end
+end
 
 local function show_panel(buf)
     local current = api.nvim_get_current_win()
@@ -96,6 +117,8 @@ local function show_panel(buf)
             width = math.max(1, math.floor(vim.o.columns * 0.4)),
             style = "minimal",
         })
+        vim.wo[panel].winfixwidth = true
+        balance_editors()
     end
 end
 
