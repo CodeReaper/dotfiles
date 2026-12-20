@@ -342,7 +342,7 @@
     },
     {
       "action": "external_directory",
-      "resource": "/opt/homebrew/share/nvim/runtime/doc/**",
+      "resource": "/opt/homebrew/share/nvim/runtime/**",
       "effect": "allow",
     },
   ],
