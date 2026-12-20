@@ -1,28 +1,32 @@
-include .env
+install-nvim: install-supporting-tools
+	$(MAKE) -f .config/setup/install-alacritty.mk
 
-install-nvim:
-	brew install neovim
-	brew install tree-sitter-cli
-	brew install ripgrep
-	brew install fd
-	brew install fzf
-	brew install bat -y
-	brew install efm-langserver
-	brew install gopls
-	brew install lua-language-server
-	brew install yaml-language-server
-	brew install home-operations/tap/yayamlls -y
-	brew install yamlfmt -y
-	brew install biome
-	brew install taplo
-	brew install sqruff
-	brew install ruff ty
-	brew install rumdl
-	brew install codebook-lsp
+	brew install neovim -y \
+		tree-sitter-cli \
+		ripgrep \
+		fd \
+		fzf \
+		bat
+
+install-supporting-tools:
+	brew install efm-langserver -y \
+		gopls \
+		lua-language-server \
+		yaml-language-server \
+		home-operations/tap/yayamlls \
+		yamlfmt \
+		biome \
+		taplo \
+		sqruff \
+		ruff \
+		ty \
+		rumdl \
+		codebook-lsp
+
 ifeq ($(ZONE),WORK)
-	brew install terraform-ls
-	brew install ansible-lint
+	brew install -y \
+		terraform-ls \
+		ansible-lint
+
 	dotnet tool install --global roslyn-language-server --prerelease
 endif
-	make -f .config/nvim/install-alacritty.mk
-

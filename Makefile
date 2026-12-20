@@ -1,120 +1,37 @@
-# cspell:disable
-
 include .env
 ifeq ($(origin ZONE),undefined)
 $(error ZONE is not set)
 endif
+export ZONE
 
-all: setup install
-
-setup:
-# Setup: correctly place git directory
+all:
+	# correctly place git directory for ~
 	-test -d .git && ! test -d .stowed && mv .git .stowed
+
+	# configure macOS defaults
 	make -f .config/setup/defaults.mk
 
-install: install-rosetta install-brew install-brews install-nvim install-vscode install-casks install-autoupdate install-asdf install-apps
-ifeq ($(ZONE),WORK)
-	make install-dotnet
-endif
-
-install-rosetta:
-	arch -arch x86_64 uname -m | grep x86_64 > /dev/null || \
-		softwareupdate --install-rosetta --agree-to-license
-
-install-brew:
+	# ensure brew with auto update is available
+	arch -arch x86_64 uname -m | grep x86_64 > /dev/null || softwareupdate --install-rosetta --agree-to-license
 	which brew > /dev/null || { \
 		echo "Install brew via pkg from https://github.com/Homebrew/brew/releases/latest"; \
 		exit 1; \
 	}
-
-install-brews:
-	brew install asdf
-	brew install brotli
-	brew install gh
-	brew install go
-	brew install helm
-	brew install hugo
-	brew install kind
-	brew install kubernetes-cli
-	brew install kustomize
-	brew install lz4
-	brew install mas
-	brew install shellcheck
-	brew install shfmt
-	brew install swiftlint
-	brew install tree
-	brew install watch
-	brew install yq
-	brew install anomalyco/tap/opencode-v2
-	brew install colima
-	brew install docker
-	brew install docker-buildx
-	brew install docker-compose
-	brew install docker-credential-helper
-ifeq ($(ZONE),WORK)
-	brew install azure-cli
-	brew install wget
-endif
-
-install-nvim:
-	make -f .config/setup/install-nvim.mk
-
-install-vscode:
-	make -f .config/setup/install-vscode.mk
-
-install-casks:
-	brew list --cask discord >/dev/null 2>&1 || brew install --cask discord
-	brew list --cask hush >/dev/null 2>&1 || brew install --cask hush
-	brew list --cask macpass >/dev/null 2>&1 || brew install --cask macpass
-	brew list --cask rectangle >/dev/null 2>&1 || brew install --cask rectangle
-	brew list --cask spotify >/dev/null 2>&1 || brew install --cask spotify
-	brew list --cask macdirstat >/dev/null 2>&1 || brew install --cask macdirstat
-ifeq ($(ZONE),PERSONAL)
-	brew list --cask steam >/dev/null 2>&1 || brew install --cask steam
-	brew list --cask tor-browser >/dev/null 2>&1 || brew install --cask tor-browser
-	brew list --cask vlc >/dev/null 2>&1 || brew install --cask vlc
-endif
-ifeq ($(ZONE),WORK)
-	brew list --cask slack >/dev/null 2>&1 || brew install --cask slack
-	brew list --cask rocket-chat >/dev/null 2>&1 || brew install --cask rocket-chat
-endif
-
-install-autoupdate:
-	brew tap | grep 'domt4/autoupdate' > /dev/null || \
-		brew tap domt4/autoupdate
+	brew tap | grep 'domt4/autoupdate' > /dev/null || brew tap domt4/autoupdate
 	brew trust --command domt4/autoupdate/autoupdate
-	brew autoupdate status | grep installed || \
-		brew autoupdate start 43200 --upgrade --cleanup --immediate --ac-only
+	brew autoupdate status | grep installed || brew autoupdate start 43200 --upgrade --cleanup --immediate --ac-only
 
-install-asdf:
-	asdf plugin add nodejs
-	asdf plugin add python
-	asdf plugin add terraform
-	asdf install
-
-install-apps:
-	mas install 1160517834 # whiteboard
-	mas install 1561604170 # nightshift - safari extension
-	mas install 425424353 # The Unarchiver
-	mas install 497799835 # Xcode
-ifeq ($(ZONE),PERSONAL)
-	mas install 361304891 # Numbers
-endif
+	# run setup installers
+	$(MAKE) -f .config/setup/install-docker.mk
+	$(MAKE) -f .config/setup/install-nvim.mk
+	$(MAKE) -f .config/setup/install-vscode.mk
+	$(MAKE) -f .config/setup/install-apps.mk
 ifeq ($(ZONE),WORK)
-	mas install 1451685025 # wireguard
+	$(MAKE) -f .config/setup/install-asdf.mk
+	$(MAKE) -f .config/setup/install-dotnet.mk
 endif
 
-install-dotnet:
-	make -f .config/setup/install-dotnet.mk
-
-install-skills:
-	@mkdir -p .agents/vendor/skills/
-# 	DISABLED:
-# 	test -d .agents/vendor/repositories/spf13/go-skills || git clone https://github.com/spf13/go-skills.git .agents/vendor/repositories/spf13/go-skills
-# 	git -C .agents/vendor/repositories/spf13/go-skills pull
-# 	ln -sf $(CURDIR)/.agents/vendor/repositories/spf13/go-skills/go $(CURDIR)/.agents/vendor/skills/go
-
-list:
+list: # list installed (non-transitive) software
 	brew list --installed-on-request
 	brew list --cask
 	mas list

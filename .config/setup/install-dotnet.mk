@@ -11,10 +11,10 @@ all:
 		| sort -V \
 		| tee /tmp/versions
 
-	cmp -s /tmp/versions ~/.dotnet/$(VERSIONFILE) 2>/dev/null && true || make -f $(CURFILE) install-dotnet
+	cmp -s /tmp/versions ~/.dotnet/$(VERSIONFILE) 2>/dev/null && true || $(MAKE) -f $(CURFILE) install-dotnet
 
 install-dotnet:
-	make -f $(CURFILE) download-dotnet || make -f $(CURFILE) restore-dotnet
+	$(MAKE) -f $(CURFILE) download-dotnet || $(MAKE) -f $(CURFILE) restore-dotnet
 
 	@sh -c 'export PATH="$$PATH:$$(realpath ~/.dotnet/)" \
 		&& export DOTNET_ROOT=$$(realpath ~/.dotnet/) \

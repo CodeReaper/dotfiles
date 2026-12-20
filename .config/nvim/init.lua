@@ -265,6 +265,9 @@ require "fzf-lua".setup({
     files = {
         file_ignore_patterns = { "node_modules" },
     },
+    grep = {
+        stderr_to_stdout = false,
+    },
     winopts = { preview = { default = "bat" } }
 })
 
