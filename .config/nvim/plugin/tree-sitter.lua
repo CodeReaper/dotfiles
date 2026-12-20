@@ -11,20 +11,31 @@
 -- The plugin invokes it to build parser libraries. Neovim does not need
 -- it for highlighting once the parser libraries and queries are available.
 
-local function is_helm_template(path)
+local function has_chart(dir)
+    local marker = vim.uv.fs_stat(vim.fs.joinpath(dir, "Chart.yaml"))
+    return marker ~= nil and marker.type == "file"
+end
+
+local function helm_filetype(path)
     if path == "" then
-        return false
+        return nil
     end
 
     local child
     for dir in vim.fs.parents(vim.fs.normalize(path)) do
-        local marker = vim.uv.fs_stat(vim.fs.joinpath(dir, "Chart.yaml"))
-        if marker and marker.type == "file" then
-            return child == "templates"
+        if has_chart(dir) then
+            return child == "templates" and "helm" or nil
         end
         child = vim.fs.basename(dir)
     end
-    return false
+    return nil
+end
+
+local function helm_values_filetype(path)
+    local dir = vim.fs.dirname(path)
+    if dir and has_chart(dir) then
+        return "yaml.helm-values"
+    end
 end
 
 local extensions = { gotmpl = "gotmpl" }
@@ -38,9 +49,13 @@ end
 vim.filetype.add({
     extension = extensions,
     pattern = {
-        [".*/templates/.*%.tpl"] = function(path)
-            return is_helm_template(path) and "helm" or nil
-        end,
+        [".*/templates/.*%.ya?ml"] = { helm_filetype, { priority = 10 } },
+        [".*/templates/.*%.tpl"] = helm_filetype,
+        [".*/templates/.*%.gotmpl"] = helm_filetype,
+        ["values%.ya?ml"] = helm_values_filetype,
+        ["values[._%-].+%.ya?ml"] = helm_values_filetype,
+        ["compose%.ya?ml"] = "yaml.docker-compose",
+        ["docker%-compose%.ya?ml"] = "yaml.docker-compose",
     },
 })
 
@@ -60,6 +75,8 @@ local languages = {
     systemd = "ini",
     tf = "terraform",
     ["terraform-vars"] = "hcl",
+    ["yaml.docker-compose"] = "yaml",
+    ["yaml.helm-values"] = "yaml",
 }
 for _, lang in ipairs(parsers) do
     languages[lang] = lang
@@ -86,11 +103,6 @@ vim.api.nvim_create_autocmd("FileType", {
     pattern = vim.tbl_keys(languages),
     callback = function(event)
         local lang = languages[event.match]
-        local path = vim.api.nvim_buf_get_name(event.buf)
-        if ((lang == "yaml" and path:match("%.ya?ml$")) or lang == "gotmpl")
-            and is_helm_template(path) then
-            lang = "helm"
-        end
 
         local ok, err = pcall(function()
             if vim.treesitter.language.add(lang) and vim.treesitter.query.get(lang, "highlights") then

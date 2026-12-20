@@ -1,0 +1,1 @@
+-- Make this dynamically detected filetype visible to completion and LSP health.

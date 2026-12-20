@@ -112,9 +112,23 @@ vim.opt.completefunc = "v:lua.vim.lsp.omnifunc" -- get suggestions from attached
 
 -- lsp
 vim.lsp.config("efm", {
-    filetypes = { "sh", "xml" },
+    filetypes = { "dockerfile", "sh", "xml" },
     settings = {
         languages = {
+            dockerfile = {
+                {
+                    lintCommand = "hadolint --no-color -",
+                    lintStdin = true,
+                    lintIgnoreExitCode = true,
+                    lintSource = "hadolint",
+                    lintFormats = {
+                        "-:%l %.%# %trror: %m",
+                        "-:%l %.%# %tarning: %m",
+                        "-:%l %.%# %tnfo: %m",
+                        "%I-:%l %.%# style: %m",
+                    },
+                },
+            },
             sh = {
                 {
                     lintCommand = "shellcheck --color=never --format=gcc -",
@@ -142,7 +156,10 @@ vim.lsp.config("efm", {
 })
 vim.lsp.config("yayamlls", {
     cmd = { "yayamlls" },
-    filetypes = { "yaml" },
+    filetypes = { "yaml", "yaml.docker-compose", "yaml.helm-values" },
+    get_language_id = function()
+        return "yaml"
+    end,
     root_markers = { ".yayamlls.yaml", ".git" },
     -- init_options = {
     --     kubernetes = {
@@ -161,18 +178,64 @@ vim.lsp.config("biome", {
         end
     end,
 })
+vim.lsp.config("helm_ls", {
+    settings = {
+        ["helm-ls"] = {
+            yamlls = { enabled = false },
+        },
+    },
+})
+local tsc = vim.fn.exepath("tsc")
+vim.lsp.config("tsc", {
+    cmd = { tsc, "--lsp", "--stdio" },
+    cmd_env = { PATH = "/usr/bin:/bin:/usr/sbin:/sbin" },
+    init_options = { runExternalCode = false },
+    root_dir = function(bufnr, on_dir)
+        local file = vim.api.nvim_buf_get_name(bufnr)
+        if file == "" then
+            return
+        end
+
+        local root = vim.fs.root(bufnr, {
+            { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" },
+            { ".git" },
+        })
+        local deno = vim.fs.root(bufnr, { "deno.json", "deno.jsonc" })
+        local deno_lock = vim.fs.root(bufnr, "deno.lock")
+
+        if (deno and (not root or #deno >= #root))
+            or (deno_lock and (not root or #deno_lock > #root)) then
+            return
+        end
+
+        on_dir(root or vim.fs.root(bufnr, { "tsconfig.json", "jsconfig.json" }) or vim.fs.dirname(file))
+    end,
+})
+vim.lsp.config("docker_language_server", {
+    filetypes = { "dockerfile", "yaml.docker-compose" },
+    root_markers = {
+        "Dockerfile",
+        "docker-compose.yaml",
+        "docker-compose.yml",
+        "compose.yaml",
+        "compose.yml",
+    },
+})
 local servers = {
     biome = "biome",
+    docker_language_server = "docker-language-server",
     efm = "efm-langserver",
     gopls = "gopls",
+    helm_ls = "helm_ls",
     lua_ls = "lua-language-server",
     roslyn_ls = "roslyn-language-server",
     ruff = "ruff",
     rumdl = "rumdl",
     sqruff = "sqruff",
     taplo = "taplo",
-    terraformls = "terraform-ls",
     templ = "templ",
+    terraformls = "terraform-ls",
+    tsc = tsc,
     ty = "ty",
     yayamlls = "yayamlls",
 }
@@ -210,17 +273,22 @@ require("conform").setup({
     default_format_opts = { lsp_format = "fallback" },
     formatters_by_ft = {
         ["terraform-vars"] = { "terraform_fmt" },
+        ["yaml.docker-compose"] = { "yamlfmt" },
+        ["yaml.helm-values"] = { "yamlfmt" },
         css = { "biome" },
         html = { "biome" },
         javascript = { "biome" },
+        javascriptreact = { "biome" },
         json = { "biome" },
         jsonc = { "biome" },
         python = { "ruff_format" },
         sh = { "shfmt" },
         sql = { "sqruff" },
-        terraform = { "terraform_fmt" },
         templ = { "templ" },
+        terraform = { "terraform_fmt" },
         toml = { "taplo" },
+        typescript = { "biome" },
+        typescriptreact = { "biome" },
         xml = { "xmllint" },
         yaml = { "yamlfmt" },
         ["_"] = function(bufnr)

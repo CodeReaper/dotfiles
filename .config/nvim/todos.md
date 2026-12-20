@@ -12,10 +12,6 @@
 
 | Files                                                                    | Missing Neovim integration                                 |
 | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `*.templ`                                                                | templ language server (`templ`)                            |
-| `Dockerfile`, `Dockerfile.*`, `*.dockerfile`                             | Docker language server and Hadolint                        |
-| `docker-bake.hcl`, `docker-bake.override.hcl`                            | Docker Bake language support                               |
 | `nginx.conf`, `*.nginx`, Nginx-specific `*.conf` files                   | Nginx language server                                      |
 | systemd units (`*.service`, `*.timer`, `*.socket`, `*.target`, etc.)     | systemd language server                                    |
-| Helm chart templates (`templates/*.yaml`, `templates/*.tpl`, `*.gotmpl`) | Helm-aware language tooling                                |
 | `Makefile`, `*.mk`                                                       | Makefile linting (`checkmake` was on the old install list) |
