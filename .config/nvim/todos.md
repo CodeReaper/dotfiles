@@ -14,4 +14,3 @@
 | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | `nginx.conf`, `*.nginx`, Nginx-specific `*.conf` files                   | Nginx language server                                      |
 | systemd units (`*.service`, `*.timer`, `*.socket`, `*.target`, etc.)     | systemd language server                                    |
-| `Makefile`, `*.mk`                                                       | Makefile linting (`checkmake` was on the old install list) |

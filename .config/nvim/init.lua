@@ -112,7 +112,7 @@ vim.opt.completefunc = "v:lua.vim.lsp.omnifunc" -- get suggestions from attached
 
 -- lsp
 vim.lsp.config("efm", {
-    filetypes = { "dockerfile", "sh", "xml" },
+    filetypes = { "dockerfile", "make", "sh", "xml" },
     settings = {
         languages = {
             dockerfile = {
@@ -127,6 +127,19 @@ vim.lsp.config("efm", {
                         "-:%l %.%# %tnfo: %m",
                         "%I-:%l %.%# style: %m",
                     },
+                },
+            },
+            make = {
+                {
+                    lintCommand =
+                    [[checkmake --format='{{.LineNumber}}:{{.Rule}}: {{.Violation}}' --config="$HOME/.config/nvim/tool-configs/checkmake.ini" "${INPUT}"]],
+                    lintStdin = false,
+                    lintAfterOpen = true,
+                    lintOnSave = true,
+                    lintIgnoreExitCode = true,
+                    lintSource = "checkmake",
+                    lintFormats = { "%l:%m" },
+                    lintSeverity = vim.diagnostic.severity.WARN,
                 },
             },
             sh = {
@@ -314,7 +327,7 @@ require("conform").setup({
                 local config = (style == "space" or style == "tab")
                     and "biome-editorconfig.json"
                     or "biome-prettier.json"
-                local config_path = vim.fs.joinpath(vim.fn.stdpath("config"), "formatter", config)
+                local config_path = vim.fs.joinpath(vim.fn.stdpath("config"), "tool-configs", config)
                 return { BIOME_CONFIG_PATH = config_path }
             end,
         },

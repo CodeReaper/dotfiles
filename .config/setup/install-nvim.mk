@@ -11,6 +11,7 @@ install-nvim: install-supporting-tools
 install-supporting-tools:
 	brew install -yq \
 		biome \
+		checkmake \
 		codebook-lsp \
 		docker-language-server \
 		efm-langserver \
