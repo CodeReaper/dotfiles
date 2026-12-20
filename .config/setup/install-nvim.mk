@@ -23,6 +23,7 @@ install-supporting-tools:
 		ruff \
 		rumdl \
 		sqruff \
+		systemd-lsp \
 		taplo \
 		templ \
 		ty \

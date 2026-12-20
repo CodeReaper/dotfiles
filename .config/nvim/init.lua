@@ -258,6 +258,7 @@ local servers = {
     ruff = "ruff",
     rumdl = "rumdl",
     sqruff = "sqruff",
+    systemd_lsp = "systemd-lsp",
     taplo = "taplo",
     templ = "templ",
     terraformls = "terraform-ls",

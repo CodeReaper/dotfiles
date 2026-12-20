@@ -7,10 +7,3 @@
 
 -- FIXME: finalize cspell vs spell vs codebook-lsp adventure
 -- FIXME: code actions
-
--- TODO: configure remaining file types:
-
-| Files                                                                    | Missing Neovim integration                                 |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `nginx.conf`, `*.nginx`, Nginx-specific `*.conf` files                   | Nginx language server                                      |
-| systemd units (`*.service`, `*.timer`, `*.socket`, `*.target`, etc.)     | systemd language server                                    |
