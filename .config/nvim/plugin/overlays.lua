@@ -1,32 +1,27 @@
+-- Cmd+1 and Cmd+2 manage two native editor splits per tab.
+-- Cmd+3 through Cmd+6 share one right-hand panel for OpenCode, zsh, and the cheat sheet.
+-- Hiding the panel leaves both terminal jobs running.
+
 local api = vim.api
-local apps = {
-    [3] = { cmd = { "opencode" } },
-    [4] = {},
-}
-local keys = {
-    "Focus editor 1",
-    "Focus or split editor 2",
-    "OpenCode panel",
-    "Shell panel",
-    "Hide panel",
-    "Cheat sheet",
-}
-local panel, editor, panel_highlight
+local opencode = { cmd = { "opencode" }, desc = "OpenCode panel" }
+local shell = { desc = "Shell panel" }
+local panel = {}
 local editors = {}
+local shortcuts
 
 local hl = api.nvim_get_hl(0, { name = "Normal", link = false })
 hl.bg = "#1a1b26"
 api.nvim_set_hl(0, "OverlayShell", hl)
 
 local function is_editor(win, tab)
-    return win and win ~= panel and api.nvim_win_is_valid(win)
+    return win and win ~= panel.win and api.nvim_win_is_valid(win)
         and api.nvim_win_get_tabpage(win) == tab
         and api.nvim_win_get_config(win).relative == ""
 end
 
 local function find_editor(tab)
-    if is_editor(editor, tab) then
-        return editor
+    if is_editor(panel.return_win, tab) then
+        return panel.return_win
     end
     for _, win in ipairs(api.nvim_tabpage_list_wins(tab)) do
         if is_editor(win, tab) then
@@ -63,21 +58,22 @@ local function focus_editor(key)
 end
 
 local function hide()
-    if panel and api.nvim_win_is_valid(panel) then
-        local win = find_editor(api.nvim_win_get_tabpage(panel))
+    local panel_win = panel.win
+    if panel_win and api.nvim_win_is_valid(panel_win) then
+        local win = find_editor(api.nvim_win_get_tabpage(panel_win))
         if win then
-            local focused = api.nvim_get_current_win() == panel
-            api.nvim_win_hide(panel)
+            local focused = api.nvim_get_current_win() == panel_win
+            api.nvim_win_hide(panel_win)
             if focused then
                 api.nvim_set_current_win(win)
             end
         else
-            vim.wo[panel].winfixwidth = false
-            vim.wo[panel].winhighlight = panel_highlight
-            api.nvim_win_set_buf(panel, api.nvim_create_buf(true, false))
+            vim.wo[panel_win].winfixwidth = false
+            vim.wo[panel_win].winhighlight = panel.winhighlight
+            api.nvim_win_set_buf(panel_win, api.nvim_create_buf(true, false))
         end
     end
-    panel, editor, panel_highlight = nil, nil, nil
+    panel.win, panel.return_win, panel.winhighlight = nil, nil, nil
 end
 
 api.nvim_create_autocmd("SessionWritePre", {
@@ -97,7 +93,7 @@ local function balance_editors()
     end
 
     local left, right, app = columns[1], columns[2], columns[3]
-    if left[1] == "leaf" and right[1] == "leaf" and app[1] == "leaf" and app[2] == panel
+    if left[1] == "leaf" and right[1] == "leaf" and app[1] == "leaf" and app[2] == panel.win
         and ((left[2] == windows[1] and right[2] == windows[2])
             or (left[2] == windows[2] and right[2] == windows[1]))
     then
@@ -105,108 +101,107 @@ local function balance_editors()
     end
 end
 
-local function show_panel(buf, key)
+local function show_panel(buf, shell_view)
     local current = api.nvim_get_current_win()
-    if panel and api.nvim_win_is_valid(panel) then
-        if is_editor(current, api.nvim_win_get_tabpage(panel)) then
-            editor = current
+    if panel.win and api.nvim_win_is_valid(panel.win) then
+        if is_editor(current, api.nvim_win_get_tabpage(panel.win)) then
+            panel.return_win = current
         end
-        if api.nvim_win_get_buf(panel) ~= buf then
-            api.nvim_win_set_buf(panel, buf)
+        if api.nvim_win_get_buf(panel.win) ~= buf then
+            api.nvim_win_set_buf(panel.win, buf)
         end
-        api.nvim_set_current_win(panel)
+        api.nvim_set_current_win(panel.win)
     else
-        editor = current
-        panel = api.nvim_open_win(buf, true, {
+        panel.return_win = current
+        panel.win = api.nvim_open_win(buf, true, {
             split = "right",
             win = -1,
             width = math.max(1, math.floor(vim.o.columns * 0.4)),
             style = "minimal",
         })
-        vim.wo[panel].winfixwidth = true
-        panel_highlight = vim.wo[panel].winhighlight
+        vim.wo[panel.win].winfixwidth = true
+        panel.winhighlight = vim.wo[panel.win].winhighlight
         balance_editors()
     end
 
-    vim.wo[panel].winhighlight = panel_highlight
-    if key == 4 then
+    vim.wo[panel.win].winhighlight = panel.winhighlight
+    if shell_view then
         vim.opt_local.winhighlight:append({ Normal = "OverlayShell", NormalNC = "OverlayShell" })
     end
 end
 
-local function switch(key)
-    if key == 1 or key == 2 then
-        focus_editor(key)
-        return
-    elseif key == 5 then
-        hide()
-        return
-    elseif key == 6 then
-        local path = vim.fs.joinpath(vim.fn.stdpath("config"), "cheatsheet.md")
-        local ok, lines = pcall(vim.fn.readfile, path)
-        if not ok then
-            vim.notify("Couldn't load cheat sheet: " .. path, vim.log.levels.WARN)
-            return
-        end
-
-        local buf = api.nvim_create_buf(false, true)
-        api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-        vim.bo[buf].bufhidden = "wipe"
-        vim.bo[buf].filetype = "markdown"
-        vim.bo[buf].modifiable = false
-        show_panel(buf, key)
+local function show_cheatsheet()
+    local path = vim.fs.joinpath(vim.fn.stdpath("config"), "cheatsheet.md")
+    local ok, lines = pcall(vim.fn.readfile, path)
+    if not ok then
+        vim.notify("Couldn't load cheat sheet: " .. path, vim.log.levels.WARN)
         return
     end
 
-    local app = apps[key]
+    local buf = api.nvim_create_buf(false, true)
+    api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.bo[buf].bufhidden = "wipe"
+    vim.bo[buf].filetype = "markdown"
+    vim.bo[buf].modifiable = false
+    show_panel(buf)
+end
+
+local function map_terminal(buf)
+    for key, shortcut in ipairs(shortcuts) do
+        vim.keymap.set("t", "<D-" .. key .. ">", function()
+            if (key == 1 or key == 2) and not find_editor(api.nvim_get_current_tabpage()) then
+                return
+            end
+            vim.cmd.stopinsert()
+            -- Let Terminal mode exit before focusing the next window.
+            vim.schedule(shortcut.action)
+        end, { buffer = buf, desc = shortcut.desc })
+    end
+end
+
+local function show_app(app)
     local cwd = vim.fn.getcwd()
     local previous = app.buf and api.nvim_buf_is_valid(app.buf) and app.buf
-    local running = previous and vim.fn.jobwait({ app.job }, 0)[1] == -1
-    local buf = previous
-
-    if not running then
-        buf = api.nvim_create_buf(false, true)
-        vim.bo[buf].bufhidden = "hide"
+    local shell_view = app == shell
+    if previous and vim.fn.jobwait({ app.job }, 0)[1] == -1 then
+        show_panel(previous, shell_view)
+        vim.cmd.startinsert()
+        return
     end
 
-    show_panel(buf, key)
+    local buf = api.nvim_create_buf(false, true)
+    vim.bo[buf].bufhidden = "hide"
+    show_panel(buf, shell_view)
 
-    if not running then
-        if previous then
-            api.nvim_buf_delete(previous, { force = true })
-        end
-        local ok, job = pcall(vim.fn.jobstart, app.cmd or { vim.o.shell }, {
-            cwd = cwd,
-            term = true,
-        })
-        if not ok or job <= 0 then
-            hide()
-            api.nvim_buf_delete(buf, { force = true })
-            app.buf, app.job = nil, nil
-            vim.notify("Couldn't start " .. keys[key] .. ": " .. tostring(job), vim.log.levels.ERROR)
-            return
-        end
-        app.buf, app.job = buf, job
-
-        for target, desc in ipairs(keys) do
-            vim.keymap.set("t", "<D-" .. target .. ">", function()
-                if (target == 1 or target == 2) and not find_editor(api.nvim_get_current_tabpage()) then
-                    return
-                end
-                vim.cmd.stopinsert()
-                -- Let Terminal mode exit before focusing the next window.
-                vim.schedule(function()
-                    switch(target)
-                end)
-            end, { buffer = buf, desc = desc })
-        end
+    if previous then
+        api.nvim_buf_delete(previous, { force = true })
     end
+    local ok, job = pcall(vim.fn.jobstart, app.cmd or { vim.o.shell }, {
+        cwd = cwd,
+        term = true,
+    })
+    if not ok or job <= 0 then
+        hide()
+        api.nvim_buf_delete(buf, { force = true })
+        app.buf, app.job = nil, nil
+        vim.notify("Couldn't start " .. app.desc .. ": " .. tostring(job), vim.log.levels.ERROR)
+        return
+    end
+    app.buf, app.job = buf, job
 
+    map_terminal(buf)
     vim.cmd.startinsert()
 end
 
-for key, desc in ipairs(keys) do
-    vim.keymap.set("n", "<D-" .. key .. ">", function()
-        switch(key)
-    end, { desc = desc })
+shortcuts = {
+    { desc = "Focus editor 1", action = function() focus_editor(1) end },
+    { desc = "Focus or split editor 2", action = function() focus_editor(2) end },
+    { desc = opencode.desc, action = function() show_app(opencode) end },
+    { desc = shell.desc, action = function() show_app(shell) end },
+    { desc = "Hide panel", action = hide },
+    { desc = "Cheat sheet", action = show_cheatsheet },
+}
+
+for key, shortcut in ipairs(shortcuts) do
+    vim.keymap.set("n", "<D-" .. key .. ">", shortcut.action, { desc = shortcut.desc })
 end
