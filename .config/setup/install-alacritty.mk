@@ -7,7 +7,7 @@ all:
 	@-rm -rf $(TMPDIR)
 	mkdir $(TMPDIR)
 
-	curl -fsSL -o - https://api.github.com/repos/alacritty/alacritty/releases/latest > $(TMPDIR)/release.json
+	curl -fsSL -o - 'https://api.github.com/repos/alacritty/alacritty/releases/latest' > $(TMPDIR)/release.json
 
 	< $(TMPDIR)/release.json jq -er '.tag_name' > /tmp/version
 

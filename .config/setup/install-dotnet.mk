@@ -32,7 +32,7 @@ download-dotnet:
 
 	< /tmp/versions xargs -n1 -I{} \
 		curl -sfLo /tmp/dotnet-{}.tar.gz \
-		https://builds.dotnet.microsoft.com/dotnet/Sdk/{}/dotnet-sdk-{}-$(shell uname -s | tr '[:upper:]' '[:lower:]' | sed 's/darwin/osx/')-$(shell uname -m).tar.gz
+		"https://builds.dotnet.microsoft.com/dotnet/Sdk/{}/dotnet-sdk-{}-$(shell uname -s | tr '[:upper:]' '[:lower:]' | sed 's/darwin/osx/')-$(shell uname -m).tar.gz"
 
 	mkdir -p ~/.dotnet
 

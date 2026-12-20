@@ -29,6 +29,8 @@ install-supporting-tools:
 		typescript \
 		yamlfmt
 
+	$(MAKE) -f .config/setup/install-nginx-conf-lang.mk
+
 ifeq ($(ZONE),WORK)
 	brew install -yq \
 		terraform-ls \

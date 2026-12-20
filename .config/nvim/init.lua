@@ -234,6 +234,18 @@ vim.lsp.config("docker_language_server", {
         "compose.yml",
     },
 })
+local nginx_conf = vim.fs.joinpath(vim.fn.stdpath("data"), "site", "tools", "nginx-conf")
+vim.lsp.config("nginx_conf", {
+    cmd = { nginx_conf, "lsp" },
+    filetypes = { "nginx" },
+    root_dir = function(bufnr, on_dir)
+        local file = vim.api.nvim_buf_get_name(bufnr)
+        if file ~= "" then
+            local root = vim.fs.root(bufnr, { ".nginx-conf-lang.toml", "nginx.conf", ".git" })
+            on_dir(root or vim.fs.dirname(file))
+        end
+    end,
+})
 local servers = {
     biome = "biome",
     docker_language_server = "docker-language-server",
@@ -241,6 +253,7 @@ local servers = {
     gopls = "gopls",
     helm_ls = "helm_ls",
     lua_ls = "lua-language-server",
+    nginx_conf = nginx_conf,
     roslyn_ls = "roslyn-language-server",
     ruff = "ruff",
     rumdl = "rumdl",
