@@ -11,8 +11,12 @@ local keys = {
     "Hide panel",
     "Cheat sheet",
 }
-local panel, editor
+local panel, editor, panel_highlight
 local editors = {}
+
+local hl = api.nvim_get_hl(0, { name = "Normal", link = false })
+hl.bg = "#1a1b26"
+api.nvim_set_hl(0, "OverlayShell", hl)
 
 local function is_editor(win, tab)
     return win and win ~= panel and api.nvim_win_is_valid(win)
@@ -69,10 +73,11 @@ local function hide()
             end
         else
             vim.wo[panel].winfixwidth = false
+            vim.wo[panel].winhighlight = panel_highlight
             api.nvim_win_set_buf(panel, api.nvim_create_buf(true, false))
         end
     end
-    panel, editor = nil, nil
+    panel, editor, panel_highlight = nil, nil, nil
 end
 
 api.nvim_create_autocmd("SessionWritePre", {
@@ -85,12 +90,13 @@ local function balance_editors()
         return
     end
 
-    local kind, columns = unpack(vim.fn.winlayout())
-    if kind ~= "row" or #columns ~= 3 then
+    local layout = vim.fn.winlayout()
+    local columns = layout[2]
+    if layout[1] ~= "row" or #columns ~= 3 then
         return
     end
 
-    local left, right, app = unpack(columns)
+    local left, right, app = columns[1], columns[2], columns[3]
     if left[1] == "leaf" and right[1] == "leaf" and app[1] == "leaf" and app[2] == panel
         and ((left[2] == windows[1] and right[2] == windows[2])
             or (left[2] == windows[2] and right[2] == windows[1]))
@@ -99,7 +105,7 @@ local function balance_editors()
     end
 end
 
-local function show_panel(buf)
+local function show_panel(buf, key)
     local current = api.nvim_get_current_win()
     if panel and api.nvim_win_is_valid(panel) then
         if is_editor(current, api.nvim_win_get_tabpage(panel)) then
@@ -118,7 +124,13 @@ local function show_panel(buf)
             style = "minimal",
         })
         vim.wo[panel].winfixwidth = true
+        panel_highlight = vim.wo[panel].winhighlight
         balance_editors()
+    end
+
+    vim.wo[panel].winhighlight = panel_highlight
+    if key == 4 then
+        vim.opt_local.winhighlight:append({ Normal = "OverlayShell", NormalNC = "OverlayShell" })
     end
 end
 
@@ -142,7 +154,7 @@ local function switch(key)
         vim.bo[buf].bufhidden = "wipe"
         vim.bo[buf].filetype = "markdown"
         vim.bo[buf].modifiable = false
-        show_panel(buf)
+        show_panel(buf, key)
         return
     end
 
@@ -157,7 +169,7 @@ local function switch(key)
         vim.bo[buf].bufhidden = "hide"
     end
 
-    show_panel(buf)
+    show_panel(buf, key)
 
     if not running then
         if previous then
