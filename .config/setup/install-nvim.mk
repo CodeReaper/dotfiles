@@ -1,7 +1,7 @@
 install-nvim: install-supporting-tools
 	$(MAKE) -f .config/setup/install-alacritty.mk
 
-	brew install neovim -y \
+	brew install neovim -yq \
 		tree-sitter-cli \
 		ripgrep \
 		fd \
@@ -9,22 +9,27 @@ install-nvim: install-supporting-tools
 		bat
 
 install-supporting-tools:
-	brew install efm-langserver -y \
-		gopls \
-		lua-language-server \
-		yaml-language-server \
-		home-operations/tap/yayamlls \
-		yamlfmt \
+	brew install -yq \
 		biome \
-		taplo \
-		sqruff \
+		codebook-lsp \
+		docker-language-server \
+		efm-langserver \
+		gopls \
+		hadolint \
+		helm-ls \
+		home-operations/tap/yayamlls \
+		lua-language-server \
 		ruff \
-		ty \
 		rumdl \
-		codebook-lsp
+		sqruff \
+		taplo \
+		templ \
+		ty \
+		typescript \
+		yamlfmt
 
 ifeq ($(ZONE),WORK)
-	brew install -y \
+	brew install -yq \
 		terraform-ls \
 		ansible-lint
 

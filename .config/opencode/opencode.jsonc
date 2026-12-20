@@ -19,6 +19,7 @@
     { "action": "*", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "[ *", "effect": "allow" },
+    { "action": "shell", "resource": ": *", "effect": "allow" },
     { "action": "shell", "resource": "awk *", "effect": "allow" },
     { "action": "shell", "resource": "base64 *", "effect": "allow" },
     { "action": "shell", "resource": "basename *", "effect": "allow" },

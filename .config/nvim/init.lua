@@ -172,6 +172,7 @@ local servers = {
     sqruff = "sqruff",
     taplo = "taplo",
     terraformls = "terraform-ls",
+    templ = "templ",
     ty = "ty",
     yayamlls = "yayamlls",
 }
@@ -218,6 +219,7 @@ require("conform").setup({
         sh = { "shfmt" },
         sql = { "sqruff" },
         terraform = { "terraform_fmt" },
+        templ = { "templ" },
         toml = { "taplo" },
         xml = { "xmllint" },
         yaml = { "yamlfmt" },

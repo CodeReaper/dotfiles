@@ -1,5 +1,5 @@
 install-docker:
-	brew install -y \
+	brew install -yq \
 		colima \
 		docker \
 		docker-buildx \

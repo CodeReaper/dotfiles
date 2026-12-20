@@ -1,5 +1,5 @@
 install-opencode: install-skills
-	brew install \
+	brew install -yq \
 		anomalyco/tap/opencode-v2 \
 		ripgrep \
 		fd

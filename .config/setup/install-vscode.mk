@@ -1,11 +1,9 @@
-include .env
-
 CODE := /Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin/code
 
-install-vscode:
-	brew list --cask visual-studio-code >/dev/null 2>&1 || brew install --cask visual-studio-code
+install-vscode: install-extensions
+	brew install -q --cask visual-studio-code
 
-install-code-extensions:
+install-extensions:
 	$(CODE) \
 		--install-extension bierner.markdown-mermaid \
 		--install-extension DavidAnson.vscode-markdownlint \
