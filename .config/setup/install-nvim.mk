@@ -8,11 +8,13 @@ install-nvim: install-supporting-tools
 		fzf \
 		bat
 
+# TODO: investigate non-npm mason
 install-supporting-tools:
 	brew install -yq \
 		biome \
 		checkmake \
 		codebook-lsp \
+		delve \
 		docker-language-server \
 		efm-langserver \
 		gopls \

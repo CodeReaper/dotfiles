@@ -12,16 +12,19 @@ vim.g.AutoPairsMapCR = 0
 
 -- setup packages
 vim.pack.add({
-    { src = "https://github.com/navarasu/onedark.nvim",           version = vim.version.range('1.4') },
+    { src = "https://github.com/navarasu/onedark.nvim",           version = vim.version.range('1.x') },
     { src = "https://github.com/neovim/nvim-lspconfig",           version = vim.version.range('2.x') },
     { src = "https://github.com/stevearc/conform.nvim",           version = vim.version.range('9.x') },
+    { src = "https://github.com/mechatroner/rainbow_csv",         version = vim.version.range('4.x') },
+    { src = "https://github.com/folke/which-key.nvim",            version = vim.version.range('3.x') },
+    { src = "https://github.com/tpope/vim-sleuth",                version = "v2.0" },
     { src = "https://github.com/ibhagwan/fzf-lua",                version = "ab9617d6f61075aec53d648416d61aa9c0b1f8cf" },
     { src = "https://github.com/nvim-lualine/lualine.nvim",       version = "221ce6b2d999187044529f49da6554a92f740a96" },
     { src = "https://github.com/jiangmiao/auto-pairs",            version = "39f06b873a8449af8ff6a3eee716d3da14d63a76" },
     { src = "https://github.com/lewis6991/gitsigns.nvim",         version = "5be654f2232c10ddcad19c1607a67b6b4b78fc29", },
-    { src = "https://github.com/tpope/vim-sleuth",                version = "v2.0" },
-    { src = "https://github.com/mechatroner/rainbow_csv",         version = "4.3.0" },
     { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "ac130d8d0b6bbcd7e1bb77c350790739557b224b" },
+    { src = "https://github.com/mfussenegger/nvim-dap",           version = "844fb68fb8716fb85e68e133668f4f195ac7aa5f" },
+    { src = "https://github.com/leoluz/nvim-dap-go",              version = "b4421153ead5d726603b02743ea40cf26a51ed5f" },
 })
 
 -- -- visual settings -- --
@@ -254,9 +257,10 @@ local servers = {
     helm_ls = "helm_ls",
     lua_ls = "lua-language-server",
     nginx_conf = nginx_conf,
-    roslyn_ls = "roslyn-language-server",
+    roslyn_ls = "roslyn-language-server", -- fallback https://github.com/seblyng/roslyn.nvim
     ruff = "ruff",
     rumdl = "rumdl",
+    sourcekit = "sourcekit-lsp",
     sqruff = "sqruff",
     systemd_lsp = "systemd-lsp",
     taplo = "taplo",
@@ -311,6 +315,7 @@ require("conform").setup({
         python = { "ruff_format" },
         sh = { "shfmt" },
         sql = { "sqruff" },
+        swift = { "swift" },
         templ = { "templ" },
         terraform = { "terraform_fmt" },
         toml = { "taplo" },
@@ -379,8 +384,11 @@ map("n", "<leader>fg", "<cmd>FzfLua live_grep<cr>")
 map("n", "<leader>ft", "<cmd>FzfLua live_grep regex=TODO|FIXME<cr>")
 map("n", "<leader>fs", "<cmd>FzfLua grep_cword<cr>")
 map("n", "<leader>fh", "<cmd>FzfLua history cwd_only=true<cr>")
+map("n", "<leader>fk", "<cmd>FzfLua keymaps<cr>")
 
 map("n", "<leader>w", "<cmd>wall<cr>")
+
+map('n', '<leader>?', function() require("which-key").show({ global = true }) end, { desc = 'Show which keys' })
 
 -- completion handling
 map("i", "<C-Space>", "<C-n>")

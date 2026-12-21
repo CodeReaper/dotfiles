@@ -1,10 +1,5 @@
 # cspell:disable
 
-# reset alacritty
-if [[ ${ALACRITTY:-} == 1 ]]; then
-  builtin cd -- "$HOME"
-fi
-
 # env
 if test -f /opt/homebrew/bin/brew; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
