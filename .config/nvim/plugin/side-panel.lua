@@ -1,6 +1,8 @@
--- Cmd+1 and Cmd+2 manage two native editor splits per tab.
--- Cmd+3 through Cmd+6 and Cmd+9 share one right-hand panel for OpenCode, zsh, notes, and the cheat sheet.
--- Hiding the panel leaves both terminal jobs running.
+-- Keep supporting tools available without losing the editing layout
+-- or restarting terminal sessions when switching between tasks.
+--
+-- Track two editor slots per tab and reuse one right-hand split
+-- for terminals, notes and the cheat sheet.
 
 local api = vim.api
 local opencode = { cmd = { "opencode" }, desc = "OpenCode panel" }
@@ -77,6 +79,7 @@ local function hide()
 end
 
 api.nvim_create_autocmd("SessionWritePre", {
+    group = api.nvim_create_augroup("SidePanel", { clear = true }),
     callback = hide,
 })
 

@@ -1,3 +1,7 @@
+-- Reuse vocabulary and spelling exceptions already written for CSpell.
+-- Read the nearest project config and inline directives, keeping only
+-- values that Neovim's native spell checker can use.
+
 local M = {}
 
 local names = { "cspell.json", ".cspell.json" }

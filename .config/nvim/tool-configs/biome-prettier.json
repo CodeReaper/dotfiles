@@ -1,16 +1,16 @@
 {
-	"formatter": {
-		"useEditorconfig": true,
-		"indentStyle": "space"
-	},
-	"overrides": [
-		{
-			"includes": ["**/*.jsonc"],
-			"json": {
-				"formatter": {
-					"trailingCommas": "all"
-				}
-			}
-		}
-	]
+  "formatter": {
+    "useEditorconfig": true,
+    "indentStyle": "space"
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.jsonc"],
+      "json": {
+        "formatter": {
+          "trailingCommas": "all"
+        }
+      }
+    }
+  ]
 }

@@ -1,4 +1,6 @@
--- use vim-sleuth when editorconfig is unavailable
+-- Explicit project indentation rules should take precedence over guesses.
+-- Disable Sleuth's automatic detection and run it only when EditorConfig
+-- has found no applicable rules.
 
 if vim.fn.exists(":Sleuth") ~= 2 then
     return

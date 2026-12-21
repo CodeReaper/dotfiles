@@ -1,3 +1,7 @@
+-- Make relative paths and file search start where a single launch argument points.
+-- Use the file's parent or the supplied directory, and open the file picker
+-- for a directory launch in an interactive session.
+
 local args = vim.fn.argv()
 
 if #args ~= 1 then
@@ -21,6 +25,7 @@ if is_dir then
 end
 
 vim.api.nvim_create_autocmd("VimEnter", {
+    group = vim.api.nvim_create_augroup("StartupDirectory", { clear = true }),
     once = true,
     callback = function()
         vim.api.nvim_set_current_dir(dir)

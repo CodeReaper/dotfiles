@@ -1,3 +1,6 @@
+-- Share the current file's location without retyping it or leaving the editor.
+-- Copy an absolute or cwd-relative path directly to the system clipboard.
+
 local function copy_path(modifier)
     local path = vim.fn.expand("%:" .. modifier)
     if path == "" or vim.bo.buftype ~= "" then
@@ -9,5 +12,11 @@ local function copy_path(modifier)
     vim.notify("Copied: " .. path)
 end
 
-vim.keymap.set("n", "<leader>yp", function() copy_path("p") end, { desc = "Copy absolute file path" })
-vim.keymap.set("n", "<leader>yr", function() copy_path(".") end, { desc = "Copy relative file path" })
+return {
+    absolute = function()
+        copy_path("p")
+    end,
+    relative = function()
+        copy_path(".")
+    end,
+}

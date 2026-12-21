@@ -1,10 +1,5 @@
-vim.filetype.add({
-    extension = { playbook = "yaml" },
-})
-
-if vim.fn.executable("ansible-lint") == 0 or vim.fn.executable("efm-langserver") == 0 then
-    return
-end
+-- Surface Ansible lint diagnostics without treating every YAML file as a playbook.
+-- Lint files in marked Ansible workspaces and accept standalone .playbook files.
 
 local function is_playbook(bufnr)
     return vim.endswith(vim.api.nvim_buf_get_name(bufnr), ".playbook")
@@ -18,7 +13,7 @@ local ansible_lint = {
     lintOnSave = true,
 }
 
-vim.lsp.config("efm_ansible", {
+return {
     cmd = { "efm-langserver" },
     filetypes = { "yaml" },
     root_dir = function(bufnr, on_dir)
@@ -50,5 +45,4 @@ vim.lsp.config("efm_ansible", {
             },
         },
     },
-})
-vim.lsp.enable("efm_ansible")
+}

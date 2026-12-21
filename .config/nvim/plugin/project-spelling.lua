@@ -1,3 +1,9 @@
+-- Project terminology should not produce spelling errors or pollute
+-- the personal dictionary.
+--
+-- Import project vocabulary and inline CSpell directives into Neovim's
+-- native spell checker, keeping personal additions separate.
+
 local api = vim.api
 local cspell = require("cspell")
 local namespace = api.nvim_create_namespace("cspell")
