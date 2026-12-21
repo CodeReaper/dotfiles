@@ -6,6 +6,18 @@
 - `shift+k` — show hover docs
 
 
+## Neovim LSP defaults (`gr`)
+
+| Key   | Action                                     |
+| ----- | ------------------------------------------ |
+| `gra` | Show code actions (Normal and Visual mode) |
+| `gri` | Go to implementation                       |
+| `grn` | Rename symbol                              |
+| `grr` | Find references                            |
+| `grt` | Go to type definition                      |
+| `grx` | Run CodeLens action at the cursor          |
+
+
 ## Cursor movement
 
 - `w` | `W` - Go the start of next word or next word including punctuation.

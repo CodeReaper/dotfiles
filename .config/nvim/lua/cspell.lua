@@ -35,6 +35,9 @@ local function spelllang(value, source)
     for locale in vim.gsplit(value, ",", { plain = true }) do
         locale = vim.trim(locale)
         local lang = locale:lower():gsub("-", "_")
+        if lang == "en" then
+            lang = "en_us"
+        end
         if languages[lang] then
             accepted[#accepted + 1] = lang
         else

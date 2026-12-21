@@ -1,5 +1,5 @@
 -- Cmd+1 and Cmd+2 manage two native editor splits per tab.
--- Cmd+3 through Cmd+6 share one right-hand panel for OpenCode, zsh, and the cheat sheet.
+-- Cmd+3 through Cmd+6 and Cmd+9 share one right-hand panel for OpenCode, zsh, notes, and the cheat sheet.
 -- Hiding the panel leaves both terminal jobs running.
 
 local api = vim.api
@@ -130,6 +130,13 @@ local function show_panel(buf, shell_view)
     end
 end
 
+local function show_notes()
+    local buf = vim.fn.bufadd(vim.fn.expand("~/Documents/NOTES.md"))
+    vim.fn.bufload(buf)
+    vim.bo[buf].bufhidden = "hide"
+    show_panel(buf)
+end
+
 local function show_cheatsheet()
     local path = vim.fs.joinpath(vim.fn.stdpath("config"), "cheatsheet.md")
     local ok, lines = pcall(vim.fn.readfile, path)
@@ -147,7 +154,7 @@ local function show_cheatsheet()
 end
 
 local function map_terminal(buf)
-    for key, shortcut in ipairs(shortcuts) do
+    for key, shortcut in pairs(shortcuts) do
         vim.keymap.set("t", "<D-" .. key .. ">", function()
             if (key == 1 or key == 2) and not find_editor(api.nvim_get_current_tabpage()) then
                 return
@@ -194,14 +201,15 @@ local function show_app(app)
 end
 
 shortcuts = {
-    { desc = "Focus editor 1", action = function() focus_editor(1) end },
-    { desc = "Focus or split editor 2", action = function() focus_editor(2) end },
-    { desc = opencode.desc, action = function() show_app(opencode) end },
-    { desc = shell.desc, action = function() show_app(shell) end },
-    { desc = "Hide panel", action = hide },
-    { desc = "Cheat sheet", action = show_cheatsheet },
+    [1] = { desc = "Focus editor 1", action = function() focus_editor(1) end },
+    [2] = { desc = "Focus or split editor 2", action = function() focus_editor(2) end },
+    [3] = { desc = opencode.desc, action = function() show_app(opencode) end },
+    [4] = { desc = shell.desc, action = function() show_app(shell) end },
+    [5] = { desc = "Hide panel", action = hide },
+    [6] = { desc = "Notes", action = show_notes },
+    [9] = { desc = "Cheat sheet", action = show_cheatsheet },
 }
 
-for key, shortcut in ipairs(shortcuts) do
+for key, shortcut in pairs(shortcuts) do
     vim.keymap.set("n", "<D-" .. key .. ">", shortcut.action, { desc = shortcut.desc })
 end
