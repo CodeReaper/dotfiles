@@ -1,8 +1,7 @@
 # cspell:disable
 
 # reset alacritty
-if [[ ${ALACRITTY_START_AT_HOME:-} == 1 ]]; then
-  unset ALACRITTY_START_AT_HOME
+if [[ ${ALACRITTY:-} == 1 ]]; then
   builtin cd -- "$HOME"
 fi
 

@@ -95,7 +95,7 @@ vim.opt.tabstop = 4                             -- set tab stops every four colu
 
 vim.opt.ignorecase = true                       -- ignore case in searches by default
 vim.opt.smartcase = true                        -- match case when the search contains uppercase
-vim.opt.spell = vim.fn.executable("codebook-lsp") == 0
+vim.opt.spell = true
 vim.opt.spelllang = 'en_us,en_gb'               -- accept US and UK English spellings
 
 vim.opt.scrolloff = 8                           -- keep eight lines above and below the cursor when possible
@@ -409,15 +409,19 @@ map("i", "<CR>", function()
     return "<CR>"
 end, { expr = true, silent = true, desc = "Accept completion or insert newline" })
 
--- diagnostic maps
-local function jump_diagnostic(direction)
-    local win = vim.api.nvim_get_current_win()
-    local popup = vim.w[win].diagnostic_popup
-    vim.w[win].diagnostic_popup = nil
+-- diagnostic and spelling maps
+local function close_jump_popup(win)
+    local popup = vim.w[win].jump_popup
+    vim.w[win].jump_popup = nil
 
     if popup and vim.api.nvim_win_is_valid(popup) then
         vim.api.nvim_win_close(popup, false)
     end
+end
+
+local function jump_diagnostic(direction)
+    local win = vim.api.nvim_get_current_win()
+    close_jump_popup(win)
 
     vim.diagnostic.jump({
         count = direction * vim.v.count1,
@@ -430,12 +434,53 @@ local function jump_diagnostic(direction)
                 scope = "cursor",
                 focusable = false,
             })
-            vim.w[win].diagnostic_popup = opened
+            vim.w[win].jump_popup = opened
         end,
     })
 end
 map("n", "[d", function() jump_diagnostic(-1) end, { desc = "Show previous diagnostic" })
 map("n", "]d", function() jump_diagnostic(1) end, { desc = "Show next diagnostic" })
+
+local function jump_spelling(motion)
+    local win = vim.api.nvim_get_current_win()
+    local buf = vim.api.nvim_get_current_buf()
+    close_jump_popup(win)
+    vim.cmd.normal({ vim.v.count1 .. motion, bang = true })
+
+    -- Wrapping can land on the same word. Only accept an issue at the
+    -- destination, since spellbadword() can move to a later word on the line.
+    local cursor = vim.api.nvim_win_get_cursor(win)
+    local word, kind = unpack(vim.fn.spellbadword())
+    if not vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(win)) then
+        vim.api.nvim_win_set_cursor(win, cursor)
+        return
+    end
+    if word == "" then
+        return
+    end
+
+    local foldopen = vim.opt.foldopen:get()
+    if vim.list_contains(foldopen, "search") or vim.list_contains(foldopen, "all") then
+        vim.cmd.normal({ "zv", bang = true })
+    end
+
+    vim.schedule(function()
+        if vim.api.nvim_get_current_win() ~= win or vim.api.nvim_get_current_buf() ~= buf
+            or not vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(win)) then
+            return
+        end
+
+        local lines = { word }
+        vim.list_extend(lines, vim.fn.spellsuggest(word, 5, kind == "caps"))
+        local _, opened = vim.lsp.util.open_floating_preview(lines, "plaintext", {
+            border = "rounded",
+            focusable = false,
+        })
+        vim.w[win].jump_popup = opened
+    end)
+end
+map("n", "[s", function() jump_spelling("[s") end, { desc = "Show previous spelling issue" })
+map("n", "]s", function() jump_spelling("]s") end, { desc = "Show next spelling issue" })
 
 -- git maps
 map("n", "<leader>gb", "<cmd>Gitsigns blame<cr>")

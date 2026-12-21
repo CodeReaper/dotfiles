@@ -1,5 +1,6 @@
 [env]
 ALACRITTY_START_AT_HOME = "1"
+ALACRITTY = "1"
 
 [font]
 size = 14.0

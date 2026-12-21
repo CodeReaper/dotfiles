@@ -1,5 +1,3 @@
-#!/usr/bin/env bash
-
 # shellcheck disable=all
 # cspell:disable
 
@@ -50,7 +48,14 @@ alias netstat='netstat -anptcp'
 
 # editors
 alias code='/Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin/code'
-alias n=nvim
+if test "${ALACRITTY:-}" = 1; then
+	alias n=nvim
+else
+	function n() {
+        /Applications/Alacritty.app/Contents/MacOS/alacritty msg create-window --working-directory "$PWD" -e nvim "$@" 2>/dev/null || \
+		open -a /Applications/Alacritty.app --args --working-directory "$PWD" -e "nvim" "$@"
+	}
+fi
 
 # generators
 alias uuid="uuidgen | tr '[:upper:]' '[:lower:]'"

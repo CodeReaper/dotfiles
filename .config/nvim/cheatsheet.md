@@ -57,11 +57,14 @@
 - `]p` - paste and adjust indent to current line
 
 
-## Spelling - work in progress
+## Spelling
 
-- `gra` — On a flagged word, choose a spelling replacement from Codebook.
-- Codebook imports vocabulary from `cspell.json` or `.cspell.json` and their enabled local plain-text dictionaries.
-- `cspell:disable` / `enable`, `disable-line`, `disable-next-line`, `ignore`, and `words` still suppress diagnostics in the buffer. Imported and inline words are accepted but aren't added to Codebook's replacement dictionary.
+- `]s` / `[s` — Move to the next / previous spelling issue and show the word with up to five suggestions in a float.
+- `z=` — Open the full suggestion list. `zg` / `zw` — Mark a word good / bad in your personal dictionary.
+- The nearest `cspell.json` or `.cspell.json` up to the repository root supplies `words`, `ignoreWords`, and `language`. Unknown languages are skipped with a warning. The default is `en_us,en_gb`.
+- In a standalone comment, `cspell:words Acme FooBar` or `cspell:ignore Acme FooBar` accepts those words throughout this file. Only plain words are imported.
+- `cspell:disable` stops checking until `cspell:enable` or the end of the file. Put it at the top to skip the whole file.
+- Spelling settings refresh on buffer entry, save, and rename.
 
 
 ## Exiting
