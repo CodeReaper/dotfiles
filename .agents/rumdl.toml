@@ -1,0 +1,8 @@
+extends = "../rumdl/rumdl.toml"
+
+[MD022]
+lines-above = 2 # amount of blank lines before a heading
+lines-below = 1 # amount of blank lines after a heading
+
+[global] # do not require title
+disable = ["MD041"]

@@ -5,24 +5,24 @@
 local completion = require("completion")
 local executables = require("lsp-executables")
 local servers = {
-    biome = "biome",
+    biome = "biome",        -- generel web development lsp
     docker_language_server = "docker-language-server",
-    efm = "efm-langserver",
+    efm = "efm-langserver", -- general purpose lsp
     gopls = "gopls",
     helm_ls = "helm_ls",
     lua_ls = "lua-language-server",
     nginx_conf = executables.nginx_conf,
     roslyn_ls = "roslyn-language-server", -- fallback https://github.com/seblyng/roslyn.nvim
-    ruff = "ruff",
-    rumdl = "rumdl",
+    ruff = "ruff",                        -- python
+    rumdl = "rumdl",                      -- markdown
     sourcekit = "sourcekit-lsp",
-    sqruff = "sqruff",
+    sqruff = "sqruff",                    -- sql
     systemd_lsp = "systemd-lsp",
-    taplo = "taplo",
+    taplo = "taplo",                      -- toml
     templ = "templ",
     terraformls = "terraform-ls",
     tsc = executables.tsc,
-    ty = "ty",
+    ty = "ty", -- python
     yayamlls = "yayamlls",
 }
 for server, executable in pairs(servers) do

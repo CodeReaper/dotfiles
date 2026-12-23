@@ -1,0 +1,9 @@
+extends = "../rumdl/rumdl.toml"
+
+[MD022]
+lines-above = 2 # amount of blank lines before a heading
+lines-below = 1 # amount of blank lines after a heading
+
+[per-file-ignore] # do not require title
+"~/.config/agents/**/*.md" = ["MD041"]
+"~/.config/opencode/**/*.md" = ["MD041"]

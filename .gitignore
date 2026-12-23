@@ -1,10 +1,12 @@
 *
 
 !.agents/
+!.agents/rumdl.toml
 !.agents/skills/
 !.agents/skills/**
 
 !.config/
+!.config/rumdl.toml
 
 !.config/alacritty/
 !.config/alacritty/**

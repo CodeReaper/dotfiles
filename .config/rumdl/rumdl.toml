@@ -4,16 +4,9 @@ disable = ["MD013"]
 [MD012] # maximum number of blank lines
 maximum = 2
 
-[MD022]
-lines-above = 2 # amount of blank lines before a heading
-lines-below = 1 # amount of blank lines after a heading
-
 [MD060] # table style
 enabled = true
 style = "aligned"
 
 [per-file-ignores] # MD041 - disable title requirement
-"~/.config/agents/**/*.md" = ["MD041"]
-"~/.config/opencode/**/*.md" = ["MD041"]
-"~/.agents/**/*.md" = ["MD041"]
 "~/AGENTS.local.md" = ["MD041"]
