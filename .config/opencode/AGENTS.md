@@ -1,4 +1,4 @@
-# Shell command guidance
+# Shell command guidance for tool calls
 
 Do not install tooling unless *explicitly* requested by the user.
 

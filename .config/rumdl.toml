@@ -1,4 +1,4 @@
-extends = "../rumdl/rumdl.toml"
+extends = "rumdl/rumdl.toml"
 
 [MD022]
 lines-above = 2 # amount of blank lines before a heading
